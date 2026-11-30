@@ -38,9 +38,8 @@
     background: radial-gradient(1200px 600px at 80% -10%, var(--glow1), transparent 60%),
                 radial-gradient(900px 500px at -10% 30%, var(--glow2), transparent 55%),
                 var(--bg); }
-  header { position:sticky; top:0; z-index:10; backdrop-filter: blur(14px);
-    background: var(--headbg); padding:14px; display:flex; align-items:center; gap:8px;
-    border-bottom:1px solid var(--line); }
+  header { background:none; border-bottom:none; backdrop-filter:none; position:static;
+    padding:14px; display:flex; align-items:center; gap:8px; }
   header h1 { font-size:17px; margin:0; font-weight:650; letter-spacing:.3px; display:flex; align-items:center; gap:10px; white-space:nowrap; }
   .logo { width:22px; height:22px; flex:0 0 auto; }
   .btn { background: linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border:none;
@@ -240,7 +239,7 @@ const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"
 const JOURS_C = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const KEY = "planning-famille-v2";
-const APPV = "1.0.2";
+const APPV = "1.0.3";
 const uid = () => Math.random().toString(36).slice(2,10);
 const iso = d => { const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
 const lundi = base => { const d=new Date(base); const j=(d.getDay()+6)%7; d.setDate(d.getDate()-j); return d; };
