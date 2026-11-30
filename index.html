@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0b0d14" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d14'/%3E%3Crect x='12' y='16' width='40' height='36' rx='5' fill='%2314161f' stroke='%233a3f55' stroke-width='1.5'/%3E%3Crect x='12' y='16' width='40' height='8' rx='5' fill='%238b5cf6'/%3E%3Ccircle cx='19' cy='33' r='2' fill='%23c4b5fd'/%3E%3Cpath d='M25 33h20M25 40h20M25 47h14' stroke='%238b93a7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+<title>Planning Famille</title>
+<style>
+  :root {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--fg);
+    --accent: #8b5cf6; --accent2: #6366f1;
+    --card: rgba(255,255,255,.045); --line: rgba(255,255,255,.09);
+    --bg: #0b0d14; --fg: #eceef4; color-scheme: dark;
+    --muted: #8b93a7; --muted2: #7d8499; --accenttx: #c4b5fd;
+    --btnsec: rgba(255,255,255,.07); --btnsectx: #c6cbda;
+    --panel: #141826; --input: rgba(255,255,255,.05);
+    --headbg: rgba(11,13,20,.75); --overlay: rgba(5,6,10,.7);
+    --glow1: rgba(139,92,246,.18); --glow2: rgba(99,102,241,.12);
+    --grad1: #c4b5fd; --grad2: #a5b4fc; --del: #f87171; --def1: #fdba74;
+  }
+  html[data-theme="light"] {
+    background: #f2f3f8; color: #1b1e27; color-scheme: light;
+    --card: rgba(20,24,38,.045); --line: rgba(20,24,38,.14);
+    --bg: #f2f3f8; --fg: #1b1e27;
+    --muted: #5b6373; --muted2: #6a7183; --accenttx: #6d28d9;
+    --btnsec: rgba(20,24,38,.06); --btnsectx: #3b4152;
+    --panel: #ffffff; --input: rgba(20,24,38,.05);
+    --headbg: rgba(242,243,248,.8); --overlay: rgba(28,30,40,.35);
+    --glow1: rgba(139,92,246,.10); --glow2: rgba(99,102,241,.07);
+    --grad1: #7c3aed; --grad2: #4f46e5; --del: #dc2626; --def1: #c2410c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; padding:0 0 40px 0; min-height:100vh;
+    background: radial-gradient(1200px 600px at 80% -10%, var(--glow1), transparent 60%),
+                radial-gradient(900px 500px at -10% 30%, var(--glow2), transparent 55%),
+                var(--bg); }
+  header { position:sticky; top:0; z-index:10; backdrop-filter: blur(14px);
+    background: var(--headbg); padding:14px; display:flex; align-items:center; gap:10px;
+    border-bottom:1px solid var(--line); }
+  header h1 { font-size:17px; margin:0; font-weight:650; letter-spacing:.3px; display:flex; align-items:center; gap:10px; white-space:nowrap; }
+  .logo { width:22px; height:22px; flex:0 0 auto; }
+  .btn { background: linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border:none;
+    border-radius:12px; padding:10px 14px; font-size:14px; font-weight:600; cursor:pointer;
+    box-shadow: 0 4px 16px rgba(139,92,246,.25); font-family:inherit; }
+  .btn:active { transform: translateY(1px); }
+  .btn.sec { background: var(--btnsec); color:var(--btnsectx); border:1px solid var(--line); box-shadow:none; }
+  .btn.sm { padding:8px 11px; font-size:13px; }
+  .btn:disabled { opacity:.5; }
+  .spacer { flex:1; }
+  .wrap { padding:16px; max-width:820px; margin:0 auto; }
+  .statline { display:flex; justify-content:space-around; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:7px 6px; margin-bottom:12px; }
+  .statline div { font-size:12px; color:var(--muted); }
+  .statline b { font-size:15px; font-weight:700; background:linear-gradient(135deg,var(--grad1),var(--grad2)); -webkit-background-clip:text; background-clip:text; color:transparent; margin-right:3px; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:0 0 auto; background:var(--btnsec); color:var(--btnsectx); border:1px solid var(--line);
+    border-radius:20px; padding:7px 13px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .chip.on { background: rgba(139,92,246,.18); color:var(--accenttx); border-color: var(--accent); font-weight:600; }
+  .chip .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:1px; }
+  .navrow { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+  .navrow .lbl { font-size:13px; color:var(--muted); font-weight:600; }
+  .weekgrid { display:grid; grid-template-columns:1fr; gap:10px; }
+  @media(min-width:700px){ .weekgrid { grid-template-columns:repeat(7,1fr); } }
+  .day { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; min-height:130px; }
+  .day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .day .dh { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:8px; }
+  .day .dn { font-weight:650; font-size:13.5px; }
+  .day .dd { font-size:11.5px; color:var(--muted); background:var(--btnsec); border-radius:20px; padding:2px 8px; }
+  .day.today .dd { background: var(--accent); color:#fff; }
+  .ev { width:100%; text-align:left; background:var(--btnsec); border:1px solid var(--line); border-radius:10px;
+    padding:8px 10px; margin-bottom:7px; cursor:pointer; font-family:inherit; font-size:13px; color:var(--fg); }
+  .ev:hover { border-color: var(--accent); }
+  .ev .et { font-weight:650; display:flex; align-items:center; gap:6px; }
+  .ev .em { color:var(--muted); font-size:12px; margin-top:2px; }
+  .ev .dot { width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
+  .ev .cat { font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--accenttx);
+    background:rgba(139,92,246,.15); border-radius:5px; padding:1px 6px; margin-left:auto; }
+  .empty { font-size:12px; color:var(--muted); font-style:italic; }
+  .modal { position:fixed; inset:0; background:var(--overlay); backdrop-filter: blur(4px);
+    display:none; align-items:flex-start; justify-content:center; z-index:20; padding:16px; overflow:auto; }
+  .modal.open { display:flex; }
+  .sheet { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px; width:100%; max-width:520px; margin-top:24px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+  .sheet h3 { margin:0 0 14px; font-size:16px; }
+  input, select, textarea { width:100%; background:var(--input); border:1px solid var(--line);
+    color:var(--fg); border-radius:11px; padding:11px 12px; font-size:15px; margin-bottom:10px; outline:none; font-family:inherit; }
+  input:focus, select:focus { border-color: var(--accent); }
+  label { font-size:12.5px; color:var(--muted); display:block; margin-bottom:4px; letter-spacing:.2px; }
+  select { appearance:none; background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8"><path d="M1 1l5 5 5-5" stroke="%238b93a7" stroke-width="1.6" fill="none"/></svg>'); background-repeat:no-repeat; background-position:right 12px center; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .sheet .actions { display:flex; align-items:center; gap:8px; margin-top:6px; }
+  .del { color:var(--del); background:none; border:none; font-size:13px; cursor:pointer; font-family:inherit; }
+  .themeBtn { background:var(--btnsec); color:var(--btnsectx); border:1px solid var(--line); border-radius:12px;
+    width:38px; height:38px; font-size:16px; cursor:pointer; flex:0 0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b0d14" stroke="#3a3f55"/><rect x="12" y="16" width="40" height="8" rx="5" fill="#8b5cf6"/><path d="M19 33h26M19 40h26M19 47h16" stroke="#8b93a7" stroke-width="3" stroke-linecap="round"/></svg>
+  <h1>Planning Famille</h1>
+  <div class="spacer"></div>
+  <button class="themeBtn" id="themeBtn" title="Thème clair / sombre">☾</button>
+  <button class="btn" id="addBtn">+ Ajouter</button>
+</header>
+<div class="wrap">
+  <div class="statline" id="stats"></div>
+  <div class="navrow">
+    <button class="btn sec sm" id="prevBtn">← Semaine</button>
+    <span class="lbl" id="weekLbl"></span>
+    <button class="btn sec sm" id="todayBtn">Aujourd'hui</button>
+    <button class="btn sec sm" id="nextBtn">Semaine →</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="weekgrid" id="grid"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h3 id="modalTitle">Nouvel événement</h3>
+    <label>Titre</label>
+    <input id="fTitre" placeholder="Ex : Dentiste, Football, Réunion" />
+    <div class="row2">
+      <div><label>Date</label><input type="date" id="fDate" /></div>
+      <div><label>Heure</label><input type="time" id="fHeure" /></div>
+    </div>
+    <div class="row2">
+      <div><label>Membre</label><select id="fMembre"></select></div>
+      <div><label>Catégorie</label><select id="fCat"></select></div>
+    </div>
+    <label>Lieu (optionnel)</label>
+    <input id="fLieu" placeholder="Ex : École, Cabinet médical" />
+    <label>Notes (optionnel)</label>
+    <textarea id="fNotes" rows="2"></textarea>
+    <div class="actions">
+      <button class="del" id="delBtn" style="display:none">Supprimer</button>
+      <div class="spacer"></div>
+      <button class="btn sec sm" id="cancelBtn">Annuler</button>
+      <button class="btn" id="saveBtn">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const COLORS = ["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"];
+const CATS = ["École","Travail","Sport","Santé","Loisirs","Courses","Autre"];
+const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+const KEY = "planning-famille-v1";
+const uid = () => Math.random().toString(36).slice(2,10);
+const iso = d => { const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
+const lundi = base => { const d=new Date(base); const j=(d.getDay()+6)%7; d.setDate(d.getDate()-j); return d; };
+const addWeeks = (d,n)=>{ const c=new Date(d); c.setDate(c.getDate()+n*7); return c; };
+
+let state = { membres: [], events: [] };
+try { const raw = localStorage.getItem(KEY); if (raw) state = JSON.parse(raw); } catch(e){}
+if (!state.membres.length) {
+  state.membres = [
+    { id:"m1", nom:"Papa", couleur:COLORS[0] },
+    { id:"m2", nom:"Maman", couleur:COLORS[1] },
+    { id:"m3", nom:"Enfant", couleur:COLORS[2] },
+  ];
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+
+let semaine = lundi(new Date());
+let filtre = "tous";
+let editId = null;
+
+// Thème
+const html = document.documentElement;
+if (localStorage.getItem("pf-theme") === "light") html.dataset.theme = "light";
+document.getElementById("themeBtn").onclick = () => {
+  html.dataset.theme = html.dataset.theme === "light" ? "" : "light";
+  localStorage.setItem("pf-theme", html.dataset.theme || "dark");
+};
+
+const $ = id => document.getElementById(id);
+const nomM = id => (state.membres.find(m=>m.id===id)||{}).nom || "?";
+const coulM = id => (state.membres.find(m=>m.id===id)||{}).couleur || "#64748b";
+
+function render() {
+  const evThisWeek = state.events.filter(e => {
+    const t = new Date(e.date+"T00:00");
+    return t >= semaine && t < addWeeks(semaine,1);
+  });
+  // Stats
+  $("stats").innerHTML =
+    "<div><b>"+state.events.length+"</b> événements</div>" +
+    "<div><b>"+evThisWeek.length+"</b> cette semaine</div>" +
+    "<div><b>"+state.membres.length+"</b> membres</div>";
+  // Libellé semaine
+  const fin = addWeeks(semaine,1); fin.setDate(fin.getDate()-1);
+  const f = d => d.getDate()+"/"+(d.getMonth()+1);
+  $("weekLbl").textContent = "Semaine du " + f(semaine) + " au " + f(fin);
+  // Chips
+  const allChip = document.createElement("button");
+  allChip.className = "chip" + (filtre==="tous" ? " on" : "");
+  allChip.textContent = "Tous";
+  allChip.onclick = () => { filtre = "tous"; render(); };
+  const chips = [allChip];
+  state.membres.forEach(m => {
+    const b = document.createElement("button");
+    b.className = "chip"+(filtre===m.id?" on":"");
+    b.innerHTML = '<span class="dot" style="background:'+m.couleur+'"></span>'+m.nom;
+    b.onclick = () => { filtre = m.id; render(); };
+    chips.push(b);
+  });
+  const addChip = document.createElement("button");
+  addChip.className = "chip"; addChip.textContent = "+ membre";
+  addChip.onclick = () => {
+    const nom = prompt("Nom du membre ?");
+    if (nom && nom.trim()) {
+      state.membres.push({ id: uid(), nom: nom.trim(), couleur: COLORS[state.membres.length % COLORS.length] });
+      save(); render();
+    }
+  };
+  chips.push(addChip);
+  const ch = $("chips"); ch.innerHTML = "";
+  chips.forEach(c => ch.appendChild(c));
+  // Grille
+  const grid = $("grid"); grid.innerHTML = "";
+  const today = iso(new Date());
+  for (let i=0;i<7;i++) {
+    const d = new Date(semaine); d.setDate(d.getDate()+i);
+    const cell = document.createElement("div");
+    cell.className = "day" + (iso(d)===today ? " today" : "");
+    const list = state.events
+      .filter(e => e.date === iso(d) && (filtre==="tous" || e.membreId===filtre))
+      .sort((a,b)=>(a.heure||"").localeCompare(b.heure||""));
+    let inner = '<div class="dh"><span class="dn">'+JOURS[d.getDay()]+'</span><span class="dd">'+d.getDate()+'/'+(d.getMonth()+1)+'</span></div>';
+    if (!list.length) inner += '<p class="empty">Rien de prévu</p>';
+    list.forEach(e => {
+      inner += '<button class="ev" data-id="'+e.id+'"><div class="et"><span class="dot" style="background:'+coulM(e.membreId)+'"></span>'
+        + (e.heure ? e.heure+" · " : "") + e.titre + '<span class="cat">'+e.categorie+'</span></div>'
+        + '<div class="em">'+nomM(e.membreId)+(e.lieu?" · "+e.lieu:"")+'</div></button>';
+    });
+    cell.innerHTML = inner;
+    grid.appendChild(cell);
+  }
+  grid.querySelectorAll(".ev").forEach(b => b.onclick = () => openModal(b.dataset.id));
+}
+
+function openModal(id) {
+  editId = id || null;
+  $("modalTitle").textContent = id ? "Modifier l'événement" : "Nouvel événement";
+  $("delBtn").style.display = id ? "" : "none";
+  const sel = $("fMembre"); sel.innerHTML = "";
+  state.membres.forEach(m => { const o=document.createElement("option"); o.value=m.id; o.textContent=m.nom; sel.appendChild(o); });
+  const cs = $("fCat"); cs.innerHTML = "";
+  CATS.forEach(c => { const o=document.createElement("option"); o.value=c; o.textContent=c; cs.appendChild(o); });
+  const e = id ? state.events.find(x=>x.id===id) : null;
+  $("fTitre").value = e ? e.titre : "";
+  $("fDate").value = e ? e.date : iso(new Date());
+  $("fHeure").value = e ? (e.heure||"") : "";
+  $("fLieu").value = e ? (e.lieu||"") : "";
+  $("fNotes").value = e ? (e.notes||"") : "";
+  if (e) { sel.value = e.membreId; cs.value = e.categorie; }
+  $("modal").classList.add("open");
+}
+
+$("addBtn").onclick = () => openModal(null);
+$("cancelBtn").onclick = () => $("modal").classList.remove("open");
+$("modal").onclick = e => { if (e.target === $("modal")) $("modal").classList.remove("open"); };
+$("delBtn").onclick = () => {
+  state.events = state.events.filter(e => e.id !== editId);
+  save(); $("modal").classList.remove("open"); render();
+};
+$("saveBtn").onclick = () => {
+  const titre = $("fTitre").value.trim();
+  if (!titre) { $("fTitre").focus(); return; }
+  const data = {
+    titre, date: $("fDate").value, heure: $("fHeure").value,
+    membreId: $("fMembre").value, categorie: $("fCat").value,
+    lieu: $("fLieu").value.trim(), notes: $("fNotes").value.trim()
+  };
+  if (editId) state.events = state.events.map(e => e.id===editId ? { ...e, ...data } : e);
+  else state.events.push({ id: uid(), ...data });
+  save(); $("modal").classList.remove("open"); render();
+};
+$("prevBtn").onclick = () => { semaine = addWeeks(semaine,-1); render(); };
+$("nextBtn").onclick = () => { semaine = addWeeks(semaine,1); render(); };
+$("todayBtn").onclick = () => { semaine = lundi(new Date()); render(); };
+
+render();
+</script>
+</body>
+</html>
