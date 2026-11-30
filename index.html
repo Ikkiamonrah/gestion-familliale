@@ -4,7 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0b0d14" />
+<meta name="description" content="Planning familial partagé : semaine, mois, récurrences, export et import." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d14'/%3E%3Crect x='12' y='16' width='40' height='36' rx='5' fill='%2314161f' stroke='%233a3f55' stroke-width='1.5'/%3E%3Crect x='12' y='16' width='40' height='8' rx='5' fill='%238b5cf6'/%3E%3Ccircle cx='19' cy='33' r='2' fill='%23c4b5fd'/%3E%3Cpath d='M25 33h20M25 40h20M25 47h14' stroke='%238b93a7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="manifest" href="manifest.webmanifest" />
 <title>Planning Famille</title>
 <style>
   :root {
@@ -37,7 +39,7 @@
                 radial-gradient(900px 500px at -10% 30%, var(--glow2), transparent 55%),
                 var(--bg); }
   header { position:sticky; top:0; z-index:10; backdrop-filter: blur(14px);
-    background: var(--headbg); padding:14px; display:flex; align-items:center; gap:10px;
+    background: var(--headbg); padding:14px; display:flex; align-items:center; gap:8px;
     border-bottom:1px solid var(--line); }
   header h1 { font-size:17px; margin:0; font-weight:650; letter-spacing:.3px; display:flex; align-items:center; gap:10px; white-space:nowrap; }
   .logo { width:22px; height:22px; flex:0 0 auto; }
@@ -48,6 +50,8 @@
   .btn.sec { background: var(--btnsec); color:var(--btnsectx); border:1px solid var(--line); box-shadow:none; }
   .btn.sm { padding:8px 11px; font-size:13px; }
   .btn:disabled { opacity:.5; }
+  .iconBtn { background:var(--btnsec); color:var(--btnsectx); border:1px solid var(--line); border-radius:12px;
+    width:38px; height:38px; font-size:16px; cursor:pointer; flex:0 0 auto; }
   .spacer { flex:1; }
   .wrap { padding:16px; max-width:820px; margin:0 auto; }
   .statline { display:flex; justify-content:space-around; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:7px 6px; margin-bottom:12px; }
@@ -59,8 +63,8 @@
     border-radius:20px; padding:7px 13px; font-size:13px; cursor:pointer; font-family:inherit; }
   .chip.on { background: rgba(139,92,246,.18); color:var(--accenttx); border-color: var(--accent); font-weight:600; }
   .chip .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:1px; }
-  .navrow { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
-  .navrow .lbl { font-size:13px; color:var(--muted); font-weight:600; }
+  .navrow { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .navrow .lbl { font-size:13px; color:var(--muted); font-weight:600; flex:1; text-align:center; }
   .weekgrid { display:grid; grid-template-columns:1fr; gap:10px; }
   @media(min-width:700px){ .weekgrid { grid-template-columns:repeat(7,1fr); } }
   .day { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; min-height:130px; }
@@ -77,7 +81,23 @@
   .ev .dot { width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
   .ev .cat { font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--accenttx);
     background:rgba(139,92,246,.15); border-radius:5px; padding:1px 6px; margin-left:auto; }
+  .ev .rec { font-size:10px; color:var(--def1); }
   .empty { font-size:12px; color:var(--muted); font-style:italic; }
+  /* Vue mois */
+  .monthgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .monthgrid .wd { text-align:center; font-size:11px; color:var(--muted); font-weight:650; padding:2px 0; }
+  .mday { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px; min-height:86px; }
+  .mday.off { opacity:.45; }
+  .mday.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .mday .dn { font-size:12px; font-weight:650; margin-bottom:5px; display:flex; justify-content:space-between; }
+  .mday .dn .n { background:var(--btnsec); border-radius:20px; padding:1px 7px; color:var(--muted); }
+  .mday.today .dn .n { background: var(--accent); color:#fff; }
+  .  .mev { display:block; width:100%; text-align:left; background:var(--btnsec); border:1px solid var(--line); border-radius:7px;
+    padding:3px 6px; margin-bottom:4px; font-size:11px; cursor:pointer; font-family:inherit; color:var(--fg);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mev:hover { border-color: var(--accent); }
+  .mev .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; vertical-align:0; }
+  .more { font-size:10.5px; color:var(--muted); font-style:italic; }
   .modal { position:fixed; inset:0; background:var(--overlay); backdrop-filter: blur(4px);
     display:none; align-items:flex-start; justify-content:center; z-index:20; padding:16px; overflow:auto; }
   .modal.open { display:flex; }
@@ -91,8 +111,18 @@
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .sheet .actions { display:flex; align-items:center; gap:8px; margin-top:6px; }
   .del { color:var(--del); background:none; border:none; font-size:13px; cursor:pointer; font-family:inherit; }
-  .themeBtn { background:var(--btnsec); color:var(--btnsectx); border:1px solid var(--line); border-radius:12px;
-    width:38px; height:38px; font-size:16px; cursor:pointer; flex:0 0 auto; }
+  /* Menu données */
+  .menuWrap { position:relative; }
+  .menu { position:absolute; right:0; top:44px; background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:8px; display:none; z-index:30; min-width:200px; box-shadow:0 16px 40px rgba(0,0,0,.5); }
+  .menu.open { display:block; }
+  .menu button { display:block; width:100%; text-align:left; background:none; border:none; color:var(--fg);
+    font-family:inherit; font-size:14px; padding:10px 12px; border-radius:10px; cursor:pointer; }
+  .menu button:hover { background:var(--btnsec); color:var(--accenttx); }
+  .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--panel);
+    border:1px solid var(--line); color:var(--fg); border-radius:12px; padding:11px 18px; font-size:13.5px;
+    z-index:40; box-shadow:0 12px 30px rgba(0,0,0,.4); display:none; }
+  .toast.show { display:block; }
 </style>
 </head>
 <body>
@@ -100,19 +130,33 @@
   <svg class="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b0d14" stroke="#3a3f55"/><rect x="12" y="16" width="40" height="8" rx="5" fill="#8b5cf6"/><path d="M19 33h26M19 40h26M19 47h16" stroke="#8b93a7" stroke-width="3" stroke-linecap="round"/></svg>
   <h1>Planning Famille</h1>
   <div class="spacer"></div>
-  <button class="themeBtn" id="themeBtn" title="Thème clair / sombre">☾</button>
+  <button class="iconBtn" id="viewBtn" title="Basculer semaine / mois">📅</button>
+  <div class="menuWrap">
+    <button class="iconBtn" id="dataBtn" title="Données">⇅</button>
+    <div class="menu" id="dataMenu">
+      <button id="expJsonBtn">⬇ Exporter (JSON)</button>
+      <button id="expCsvBtn">⬇ Exporter (CSV)</button>
+      <button id="impBtn">⬆ Importer (JSON)</button>
+    </div>
+  </div>
+  <button class="iconBtn" id="themeBtn" title="Thème clair / sombre">☾</button>
   <button class="btn" id="addBtn">+ Ajouter</button>
+  <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
 </header>
 <div class="wrap">
   <div class="statline" id="stats"></div>
   <div class="navrow">
-    <button class="btn sec sm" id="prevBtn">← Semaine</button>
-    <span class="lbl" id="weekLbl"></span>
+    <button class="btn sec sm" id="prevBtn">←</button>
+    <span class="lbl" id="periodLbl"></span>
     <button class="btn sec sm" id="todayBtn">Aujourd'hui</button>
-    <button class="btn sec sm" id="nextBtn">Semaine →</button>
+    <button class="btn sec sm" id="nextBtn">→</button>
   </div>
   <div class="chips" id="chips"></div>
-  <div class="weekgrid" id="grid"></div>
+  <div id="weekView"><div class="weekgrid" id="grid"></div></div>
+  <div id="monthView" style="display:none">
+    <div class="monthgrid" id="mhead"></div>
+    <div class="monthgrid" id="mgrid" style="row-gap:6px"></div>
+  </div>
 </div>
 
 <div class="modal" id="modal">
@@ -121,39 +165,59 @@
     <label>Titre</label>
     <input id="fTitre" placeholder="Ex : Dentiste, Football, Réunion" />
     <div class="row2">
-      <div><label>Date</label><input type="date" id="fDate" /></div>
+      <div><label>Date de début</label><input type="date" id="fDate" /></div>
       <div><label>Heure</label><input type="time" id="fHeure" /></div>
     </div>
     <div class="row2">
       <div><label>Membre</label><select id="fMembre"></select></div>
       <div><label>Catégorie</label><select id="fCat"></select></div>
     </div>
+    <label>Récurrence</label>
+    <select id="fRec">
+      <option value="none">Une seule fois</option>
+      <option value="hebdo">Chaque semaine</option>
+      <option value="2sem">Toutes les 2 semaines</option>
+      <option value="mensuel">Chaque mois</option>
+    </select>
     <label>Lieu (optionnel)</label>
     <input id="fLieu" placeholder="Ex : École, Cabinet médical" />
     <label>Notes (optionnel)</label>
     <textarea id="fNotes" rows="2"></textarea>
     <div class="actions">
-      <button class="del" id="delBtn" style="display:none">Supprimer</button>
+      <button class="del" id="delBtn" style="display:none">Supprimer la série</button>
       <div class="spacer"></div>
       <button class="btn sec sm" id="cancelBtn">Annuler</button>
       <button class="btn" id="saveBtn">Enregistrer</button>
     </div>
   </div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
 "use strict";
 const COLORS = ["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"];
 const CATS = ["École","Travail","Sport","Santé","Loisirs","Courses","Autre"];
 const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
-const KEY = "planning-famille-v1";
+const JOURS_C = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const KEY = "planning-famille-v2";
 const uid = () => Math.random().toString(36).slice(2,10);
 const iso = d => { const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
 const lundi = base => { const d=new Date(base); const j=(d.getDay()+6)%7; d.setDate(d.getDate()-j); return d; };
-const addWeeks = (d,n)=>{ const c=new Date(d); c.setDate(c.getDate()+n*7); return c; };
+const addDays = (d,n)=>{ const c=new Date(d); c.setDate(c.getDate()+n); return c; };
+const addWeeks = (d,n)=>addDays(d,n*7);
+const addMonths = (d,n)=>{ const c=new Date(d); const day=c.getDate(); c.setMonth(c.getMonth()+n);
+  if (c.getDate()<day) c.setDate(0); return c; };
 
 let state = { membres: [], events: [] };
-try { const raw = localStorage.getItem(KEY); if (raw) state = JSON.parse(raw); } catch(e){}
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) state = JSON.parse(raw);
+  else {
+    const old = localStorage.getItem("planning-famille-v1");
+    if (old) { const o = JSON.parse(old); state.membres = o.membres||[]; state.events = (o.events||[]).map(e=>({...e, rec:"none"})); }
+  }
+} catch(e){}
 if (!state.membres.length) {
   state.membres = [
     { id:"m1", nom:"Papa", couleur:COLORS[0] },
@@ -164,6 +228,8 @@ if (!state.membres.length) {
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
 
 let semaine = lundi(new Date());
+let moisRef = new Date();
+let vue = "semaine";
 let filtre = "tous";
 let editId = null;
 
@@ -173,38 +239,99 @@ if (localStorage.getItem("pf-theme") === "light") html.dataset.theme = "light";
 document.getElementById("themeBtn").onclick = () => {
   html.dataset.theme = html.dataset.theme === "light" ? "" : "light";
   localStorage.setItem("pf-theme", html.dataset.theme || "dark");
+  document.getElementById("themeBtn").textContent = html.dataset.theme === "light" ? "☀" : "☾";
 };
+document.getElementById("themeBtn").textContent = html.dataset.theme === "light" ? "☀" : "☾";
 
 const $ = id => document.getElementById(id);
 const nomM = id => (state.membres.find(m=>m.id===id)||{}).nom || "?";
 const coulM = id => (state.membres.find(m=>m.id===id)||{}).couleur || "#64748b";
+const esc = s => String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2600);
+}
+
+// Récurrences : occurrences d'un événement entre from et to (inclus)
+function occurrences(ev, from, to) {
+  const out = [];
+  if (!ev.rec || ev.rec === "none") {
+    if (ev.date >= iso(from) && ev.date <= iso(to)) out.push(ev.date);
+    return out;
+  }
+  const start = new Date(ev.date + "T00:00");
+  let d = new Date(Math.max(start.getTime(), new Date(iso(from)+"T00:00").getTime()));
+  const end = new Date(iso(to)+"T00:00");
+  let guard = 0;
+  while (d <= end && guard++ < 500) {
+    let match = false;
+    if (ev.rec === "hebdo") match = d.getDay() === start.getDay();
+    else if (ev.rec === "2sem") {
+      const wk = Math.floor((lundi(d).getTime() - lundi(start).getTime()) / (7*24*3600*1000));
+      match = d.getDay() === start.getDay() && wk % 2 === 0;
+    }
+    else if (ev.rec === "mensuel") match = d.getDate() === start.getDate();
+    if (match && iso(d) >= ev.date) out.push(iso(d));
+    d = addDays(d, 1);
+  }
+  return out;
+}
+// Occurrences visibles (filtre membre appliqué) par date sur une période
+function eventsParJour(from, to) {
+  const map = {};
+  state.events.forEach(ev => {
+    if (filtre !== "tous" && ev.membreId !== filtre) return;
+    occurrences(ev, from, to).forEach(date => { (map[date] = map[date] || []).push({ ev, date }); });
+  });
+  Object.values(map).forEach(list => list.sort((a,b)=>((a.ev.heure||"")+"").localeCompare((b.ev.heure||"")+"")));
+  return map;
+}
+
+function evCard(o, compact) {
+  const ev = o.ev;
+  const recTxt = ev.rec && ev.rec !== "none" ? ' <span class="rec">↻</span>' : "";
+  if (compact) {
+    return '<button class="mev" data-id="'+ev.id+'"><span class="dot" style="background:'+coulM(ev.membreId)+'"></span>'
+      + (ev.heure ? ev.heure+" " : "") + esc(ev.titre) + '</button>';
+  }
+  return '<button class="ev" data-id="'+ev.id+'"><div class="et"><span class="dot" style="background:'+coulM(ev.membreId)+'"></span>'
+    + (ev.heure ? ev.heure+" · " : "") + esc(ev.titre) + recTxt
+    + '<span class="cat">'+esc(ev.categorie)+'</span></div>'
+    + '<div class="em">'+esc(nomM(ev.membreId))+(ev.lieu?" · "+esc(ev.lieu):"")+'</div></button>';
+}
+
+function bindCards(root) {
+  root.querySelectorAll(".ev, .mev").forEach(b => b.onclick = () => openModal(b.dataset.id));
+}
 
 function render() {
-  const evThisWeek = state.events.filter(e => {
-    const t = new Date(e.date+"T00:00");
-    return t >= semaine && t < addWeeks(semaine,1);
-  });
-  // Stats
+  const today = iso(new Date());
+  // Stats + libellé période
+  const isWeek = vue === "semaine";
+  const from = isWeek ? semaine : new Date(moisRef.getFullYear(), moisRef.getMonth(), 1);
+  const to = isWeek ? addDays(semaine, 6) : new Date(moisRef.getFullYear(), moisRef.getMonth()+1, 0);
+  const map = eventsParJour(from, to);
+  const nbPeriode = Object.values(map).reduce((n,l)=>n+l.length, 0);
   $("stats").innerHTML =
     "<div><b>"+state.events.length+"</b> événements</div>" +
-    "<div><b>"+evThisWeek.length+"</b> cette semaine</div>" +
+    "<div><b>"+nbPeriode+"</b> " + (isWeek ? "cette semaine" : "ce mois") + "</div>" +
     "<div><b>"+state.membres.length+"</b> membres</div>";
-  // Libellé semaine
-  const fin = addWeeks(semaine,1); fin.setDate(fin.getDate()-1);
-  const f = d => d.getDate()+"/"+(d.getMonth()+1);
-  $("weekLbl").textContent = "Semaine du " + f(semaine) + " au " + f(fin);
-  // Chips
+  $("periodLbl").textContent = isWeek
+    ? "Semaine du " + semaine.getDate() + "/" + (semaine.getMonth()+1) + " au " + to.getDate() + "/" + (to.getMonth()+1)
+    : MOIS[moisRef.getMonth()].charAt(0).toUpperCase() + MOIS[moisRef.getMonth()].slice(1) + " " + moisRef.getFullYear();
+  // Chips membres
+  const ch = $("chips"); ch.innerHTML = "";
   const allChip = document.createElement("button");
   allChip.className = "chip" + (filtre==="tous" ? " on" : "");
   allChip.textContent = "Tous";
   allChip.onclick = () => { filtre = "tous"; render(); };
-  const chips = [allChip];
+  ch.appendChild(allChip);
   state.membres.forEach(m => {
     const b = document.createElement("button");
     b.className = "chip"+(filtre===m.id?" on":"");
-    b.innerHTML = '<span class="dot" style="background:'+m.couleur+'"></span>'+m.nom;
+    b.innerHTML = '<span class="dot" style="background:'+m.couleur+'"></span>'+esc(m.nom);
     b.onclick = () => { filtre = m.id; render(); };
-    chips.push(b);
+    ch.appendChild(b);
   });
   const addChip = document.createElement("button");
   addChip.className = "chip"; addChip.textContent = "+ membre";
@@ -215,30 +342,55 @@ function render() {
       save(); render();
     }
   };
-  chips.push(addChip);
-  const ch = $("chips"); ch.innerHTML = "";
-  chips.forEach(c => ch.appendChild(c));
-  // Grille
+  ch.appendChild(addChip);
+  // Vues
+  $("weekView").style.display = isWeek ? "" : "none";
+  $("monthView").style.display = isWeek ? "none" : "";
+  $("viewBtn").textContent = isWeek ? "🗓" : "📆";
+  $("prevBtn").textContent = isWeek ? "← Semaine" : "← Mois";
+  $("nextBtn").textContent = isWeek ? "Semaine →" : "Mois →";
+  if (isWeek) renderWeek(map, today); else renderMonth(map, today);
+}
+
+function renderWeek(map, today) {
   const grid = $("grid"); grid.innerHTML = "";
-  const today = iso(new Date());
   for (let i=0;i<7;i++) {
-    const d = new Date(semaine); d.setDate(d.getDate()+i);
+    const d = addDays(semaine, i);
     const cell = document.createElement("div");
     cell.className = "day" + (iso(d)===today ? " today" : "");
-    const list = state.events
-      .filter(e => e.date === iso(d) && (filtre==="tous" || e.membreId===filtre))
-      .sort((a,b)=>(a.heure||"").localeCompare(b.heure||""));
+    const list = map[iso(d)] || [];
     let inner = '<div class="dh"><span class="dn">'+JOURS[d.getDay()]+'</span><span class="dd">'+d.getDate()+'/'+(d.getMonth()+1)+'</span></div>';
     if (!list.length) inner += '<p class="empty">Rien de prévu</p>';
-    list.forEach(e => {
-      inner += '<button class="ev" data-id="'+e.id+'"><div class="et"><span class="dot" style="background:'+coulM(e.membreId)+'"></span>'
-        + (e.heure ? e.heure+" · " : "") + e.titre + '<span class="cat">'+e.categorie+'</span></div>'
-        + '<div class="em">'+nomM(e.membreId)+(e.lieu?" · "+e.lieu:"")+'</div></button>';
-    });
+    list.forEach(o => { inner += evCard(o, false); });
     cell.innerHTML = inner;
     grid.appendChild(cell);
   }
-  grid.querySelectorAll(".ev").forEach(b => b.onclick = () => openModal(b.dataset.id));
+  bindCards(grid);
+}
+
+function renderMonth(map, today) {
+  const head = $("mhead"); head.innerHTML = "";
+  for (let i=0;i<7;i++) { const w=document.createElement("div"); w.className="wd"; w.textContent=JOURS_C[i]; head.appendChild(w); }
+  const grid = $("mgrid"); grid.innerHTML = "";
+  const first = new Date(moisRef.getFullYear(), moisRef.getMonth(), 1);
+  const start = lundi(first);
+  const dim = new Date(moisRef.getFullYear(), moisRef.getMonth()+1, 0).getDate();
+  for (let i=0;i<42;i++) {
+    const d = addDays(start, i);
+    const inMonth = d.getMonth() === moisRef.getMonth();
+    if (i >= 35 && inMonth === false && !map[iso(d)]) {
+      // ligne vide éventuelle : on continue, cellules masquées visuellement
+    }
+    const cell = document.createElement("div");
+    cell.className = "mday" + (inMonth ? "" : " off") + (iso(d)===today ? " today" : "");
+    const list = map[iso(d)] || [];
+    let inner = '<div class="dn">'+(inMonth ? JOURS_C[(d.getDay()+6)%7] : "")+'<span class="n">'+d.getDate()+'</span></div>';
+    list.slice(0,3).forEach(o => { inner += evCard(o, true); });
+    if (list.length > 3) inner += '<span class="more">+'+(list.length-3)+' autres</span>';
+    cell.innerHTML = inner;
+    grid.appendChild(cell);
+  }
+  bindCards(grid);
 }
 
 function openModal(id) {
@@ -255,6 +407,7 @@ function openModal(id) {
   $("fHeure").value = e ? (e.heure||"") : "";
   $("fLieu").value = e ? (e.lieu||"") : "";
   $("fNotes").value = e ? (e.notes||"") : "";
+  $("fRec").value = e ? (e.rec||"none") : "none";
   if (e) { sel.value = e.membreId; cs.value = e.categorie; }
   $("modal").classList.add("open");
 }
@@ -263,6 +416,7 @@ $("addBtn").onclick = () => openModal(null);
 $("cancelBtn").onclick = () => $("modal").classList.remove("open");
 $("modal").onclick = e => { if (e.target === $("modal")) $("modal").classList.remove("open"); };
 $("delBtn").onclick = () => {
+  if (!confirm("Supprimer cet événement et toutes ses récurrences ?")) return;
   state.events = state.events.filter(e => e.id !== editId);
   save(); $("modal").classList.remove("open"); render();
 };
@@ -271,18 +425,76 @@ $("saveBtn").onclick = () => {
   if (!titre) { $("fTitre").focus(); return; }
   const data = {
     titre, date: $("fDate").value, heure: $("fHeure").value,
-    membreId: $("fMembre").value, categorie: $("fCat").value,
+    membreId: $("fMembre").value, categorie: $("fCat").value, rec: $("fRec").value,
     lieu: $("fLieu").value.trim(), notes: $("fNotes").value.trim()
   };
   if (editId) state.events = state.events.map(e => e.id===editId ? { ...e, ...data } : e);
   else state.events.push({ id: uid(), ...data });
-  save(); $("modal").classList.remove("open"); render();
+  save(); $("modal").classList.remove("open"); render(); toast("Événement enregistré");
 };
-$("prevBtn").onclick = () => { semaine = addWeeks(semaine,-1); render(); };
-$("nextBtn").onclick = () => { semaine = addWeeks(semaine,1); render(); };
-$("todayBtn").onclick = () => { semaine = lundi(new Date()); render(); };
+$("prevBtn").onclick = () => {
+  if (vue === "semaine") semaine = addWeeks(semaine,-1);
+  else moisRef = new Date(moisRef.getFullYear(), moisRef.getMonth()-1, 1);
+  render();
+};
+$("nextBtn").onclick = () => {
+  if (vue === "semaine") semaine = addWeeks(semaine,1);
+  else moisRef = new Date(moisRef.getFullYear(), moisRef.getMonth()+1, 1);
+  render();
+};
+$("todayBtn").onclick = () => { semaine = lundi(new Date()); moisRef = new Date(); render(); };
+$("viewBtn").onclick = () => { vue = vue === "semaine" ? "mois" : "semaine"; render(); };
+
+// Menu données
+$("dataBtn").onclick = e => { e.stopPropagation(); $("dataMenu").classList.toggle("open"); };
+document.addEventListener("click", e => {
+  if (!e.target.closest(".menuWrap")) $("dataMenu").classList.remove("open");
+});
+function download(name, text, mime) {
+  const blob = new Blob([text], { type: mime || "application/octet-stream" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$("expJsonBtn").onclick = () => {
+  download("planning-famille-" + iso(new Date()) + ".json", JSON.stringify({ version:2, membres: state.membres, events: state.events }, null, 2), "application/json");
+  toast("Export JSON téléchargé");
+};
+$("expCsvBtn").onclick = () => {
+  const rows = [["Titre","Date de début","Récurrence","Heure","Membre","Catégorie","Lieu","Notes"]];
+  state.events.forEach(ev => rows.push([ev.titre, ev.date, ev.rec||"none", ev.heure||"", nomM(ev.membreId), ev.categorie, ev.lieu||"", (ev.notes||"").replace(/\n/g," ")]));
+  const csv = "\uFEFF" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(";")).join("\r\n");
+  download("planning-famille-" + iso(new Date()) + ".csv", csv, "text/csv");
+  toast("Export CSV téléchargé");
+};
+$("impBtn").onclick = () => $("fileInput").click();
+$("fileInput").onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const mb = data.membres, ev = data.events;
+      if (!Array.isArray(mb) || !Array.isArray(ev)) throw new Error("format");
+      const ok = confirm("L'import remplacera le planning actuel (" + ev.length + " événements à importer). Continuer ?");
+      if (!ok) return;
+      state.membres = mb.map(m => ({ id: m.id || uid(), nom: m.nom || "?", couleur: m.couleur || "#64748b" }));
+      state.events = ev.map(v => ({ id: v.id || uid(), titre: v.titre, date: v.date, heure: v.heure||"",
+        membreId: v.membreId, categorie: v.categorie || "Autre", rec: v.rec || "none", lieu: v.lieu||"", notes: v.notes||"" }));
+      save(); render(); toast("Import réussi : " + state.events.length + " événements");
+    } catch (err) { toast("Fichier JSON invalide"); }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+};
 
 render();
+
+// Service worker (PWA)
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
 </script>
 </body>
 </html>
