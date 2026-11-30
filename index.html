@@ -65,21 +65,34 @@
   .navrow { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
   .navrow .lbl { font-size:13px; color:var(--muted); font-weight:600; flex:1; text-align:center; }
   .weekgrid { display:grid; grid-template-columns:1fr; gap:10px; }
-  @media(min-width:700px){ .weekgrid { grid-template-columns:repeat(7,1fr); } }
-  .day { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; min-height:130px; }
-  .day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-  .day .dh { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:8px; }
-  .day .dn { font-weight:650; font-size:13.5px; }
-  .day .dd { font-size:11.5px; color:var(--muted); background:var(--btnsec); border-radius:20px; padding:2px 8px; }
-  .day.today .dd { background: var(--accent); color:#fff; }
-  .ev { width:100%; text-align:left; background:var(--btnsec); border:1px solid var(--line); border-radius:10px;
-    padding:8px 10px; margin-bottom:7px; cursor:pointer; font-family:inherit; font-size:13px; color:var(--fg); }
-  .ev:hover { border-color: var(--accent); }
-  .ev .et { font-weight:650; display:flex; align-items:center; gap:6px; }
-  .ev .em { color:var(--muted); font-size:12px; margin-top:2px; }
-  .ev .dot { width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
-  .ev .cat { font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--accenttx);
-    background:rgba(139,92,246,.15); border-radius:5px; padding:1px 6px; margin-left:auto; }
+  @media(min-width:700px){ .weekgrid { grid-template-columns:repeat(7,1fr); align-items:start; } }
+  .wkcol { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .wkcol.today { border-color:rgba(139,92,246,.55); box-shadow:0 0 0 1px rgba(139,92,246,.3) inset; }
+  .wkhead { display:flex; align-items:center; justify-content:space-between; padding:9px 11px;
+    border-bottom:1px solid var(--line); background:var(--btnsec); }
+  .wkcol.today .wkhead { background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(99,102,241,.16)); }
+  .wkhead .dn { font-weight:650; font-size:13px; }
+  .wkhead .dd { font-size:11px; font-weight:650; color:var(--muted); background:var(--bg);
+    border:1px solid var(--line); border-radius:20px; padding:1px 8px; }
+  .wkcol.today .wkhead .dd { background:var(--accent); color:#fff; border-color:transparent; }
+  .wkbody { padding:8px; min-height:92px; display:flex; flex-direction:column; gap:7px; }
+  .wkempty { flex:1; display:flex; align-items:center; justify-content:center; min-height:46px;
+    color:var(--muted2); font-size:12px; border:1px dashed var(--line); border-radius:10px;
+    cursor:pointer; background:none; font-family:inherit; }
+  .wkempty:hover { color:var(--accenttx); border-color:var(--accent); }
+  .ev { display:flex; gap:9px; width:100%; text-align:left; background:var(--btnsec); border:1px solid var(--line);
+    border-left:3px solid var(--muted2); border-radius:10px; padding:8px 10px; cursor:pointer;
+    font-family:inherit; font-size:13px; color:var(--fg); }
+  .ev:hover { border-color:var(--accent); }
+  .ev .time { flex:0 0 auto; font-weight:700; font-size:12px; color:var(--accenttx);
+    font-variant-numeric:tabular-nums; padding-top:1px; }
+  .ev .time:empty { display:none; }
+  .ev .body { flex:1; min-width:0; }
+  .ev .et { font-weight:650; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .ev .em { color:var(--muted); font-size:11.5px; margin-top:2px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  .ev .cat { font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--accenttx);
+    background:rgba(139,92,246,.15); border-radius:5px; padding:1px 6px; }
   .ev .rec { font-size:10px; color:var(--def1); }
   .empty { font-size:12px; color:var(--muted); font-style:italic; }
   /* Tâches */
@@ -102,18 +115,27 @@
   .tchk svg { width:12px; height:12px; }
   /* Vue mois */
   .monthgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
-  .monthgrid .wd { text-align:center; font-size:11px; color:var(--muted); font-weight:650; padding:2px 0; }
-  .mday { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px; min-height:86px; }
-  .mday.off { opacity:.45; }
-  .mday.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-  .mday .dn { font-size:12px; font-weight:650; margin-bottom:5px; display:flex; justify-content:space-between; }
-  .mday .dn .n { background:var(--btnsec); border-radius:20px; padding:1px 7px; color:var(--muted); }
-  .mday.today .dn .n { background: var(--accent); color:#fff; }
-  .  .mev { display:block; width:100%; text-align:left; background:var(--btnsec); border:1px solid var(--line); border-radius:7px;
-    padding:3px 6px; margin-bottom:4px; font-size:11px; cursor:pointer; font-family:inherit; color:var(--fg);
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .monthgrid .wd { text-align:center; font-size:10.5px; color:var(--muted); font-weight:650;
+    background:var(--btnsec); border:1px solid var(--line); border-radius:8px; padding:4px 0; }
+  .mday { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:7px;
+    min-height:88px; position:relative; }
+  .mday.off { opacity:.38; }
+  .mday.today { border-color:rgba(139,92,246,.55); box-shadow:0 0 0 1px rgba(139,92,246,.3) inset; }
+  .mday .dn { display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; }
+  .mday .dn .w2 { font-size:9.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted2); }
+  .mday .dn .n { font-size:11.5px; font-weight:650; color:var(--muted); background:var(--btnsec);
+    border-radius:20px; padding:1px 7px; }
+  .mday.today .dn .n { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; }
+  .mday .addDay { position:absolute; right:6px; bottom:5px; background:none; border:1px dashed var(--line);
+    color:var(--muted2); border-radius:7px; width:22px; height:22px; font-size:13px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-family:inherit; }
+  .mday .addDay:hover { color:var(--accenttx); border-color:var(--accent); }
+  .mev { display:block; width:100%; text-align:left; background:var(--btnsec); border:1px solid var(--line);
+    border-radius:7px; padding:3px 6px; margin-bottom:4px; font-size:11px; cursor:pointer;
+    font-family:inherit; color:var(--fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .mev:hover { border-color: var(--accent); }
   .mev .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; vertical-align:0; }
+  .mev .hh { color:var(--accenttx); font-weight:650; margin-right:3px; font-variant-numeric:tabular-nums; }
   .more { font-size:10.5px; color:var(--muted); font-style:italic; }
   .modal { position:fixed; inset:0; background:var(--overlay); backdrop-filter: blur(4px);
     display:none; align-items:flex-start; justify-content:center; z-index:20; padding:16px; overflow:auto; }
@@ -297,7 +319,7 @@ const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"
 const JOURS_C = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const KEY = "planning-famille-v2";
-const APPV = "1.0.8";
+const APPV = "1.0.9";
 const uid = () => Math.random().toString(36).slice(2,10);
 const iso = d => { const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
 const lundi = base => { const d=new Date(base); const j=(d.getDay()+6)%7; d.setDate(d.getDate()-j); return d; };
@@ -448,12 +470,12 @@ function evCard(o, compact) {
   const recTxt = ev.rec && ev.rec !== "none" ? ' <span class="rec">↻</span>' : "";
   if (compact) {
     return '<button class="mev" data-id="'+ev.id+'"><span class="dot" style="background:'+coulM(ev.membreId)+'"></span>'
-      + (ev.heure ? ev.heure+" " : "") + esc(ev.titre) + '</button>';
+      + (ev.heure ? '<span class="hh">'+esc(ev.heure)+'</span>' : "") + esc(ev.titre) + '</button>';
   }
-  return '<button class="ev" data-id="'+ev.id+'"><div class="et"><span class="dot" style="background:'+coulM(ev.membreId)+'"></span>'
-    + (ev.heure ? ev.heure+" · " : "") + esc(ev.titre) + recTxt
-    + '<span class="cat">'+esc(ev.categorie)+'</span></div>'
-    + '<div class="em">'+esc(nomM(ev.membreId))+(ev.lieu?" · "+esc(ev.lieu):"")+'</div></button>';
+  return '<button class="ev" data-id="'+ev.id+'" style="border-left-color:'+coulM(ev.membreId)+'">'
+    + '<div class="time">'+(ev.heure ? esc(ev.heure) : "")+'</div>'
+    + '<div class="body"><div class="et">'+esc(ev.titre)+recTxt+'<span class="cat">'+esc(ev.categorie)+'</span></div>'
+    + '<div class="em">'+esc(nomM(ev.membreId))+(ev.lieu?" · "+esc(ev.lieu):"")+'</div></div></button>';
 }
 
 function bindCards(root) {
@@ -597,18 +619,22 @@ function renderWeek(map, today) {
   const grid = $("grid"); grid.innerHTML = "";
   for (let i=0;i<7;i++) {
     const d = addDays(semaine, i);
-    const cell = document.createElement("div");
-    cell.className = "day" + (iso(d)===today ? " today" : "");
-    const list = map[iso(d)] || [];
-    let inner = '<div class="dh"><span class="dn">'+JOURS[d.getDay()]+'</span><span class="dd">'+d.getDate()+'/'+(d.getMonth()+1)+'</span></div>';
-    if (!list.length) inner += '<p class="empty">Rien de prévu</p>';
+    const ds = iso(d);
+    const col = document.createElement("div");
+    col.className = "wkcol" + (ds===today ? " today" : "");
+    const list = map[ds] || [];
+    let inner = '<div class="wkhead"><span class="dn">'+JOURS[d.getDay()]+'</span>'
+      + '<span class="dd">'+d.getDate()+'/'+(d.getMonth()+1)+'</span></div><div class="wkbody">';
+    if (!list.length) inner += '<button class="wkempty" data-date="'+ds+'">+ Ajouter</button>';
     list.forEach(o => { inner += evCard(o, false); });
-    cell.innerHTML = inner;
-    grid.appendChild(cell);
+    inner += "</div>";
+    col.innerHTML = inner;
+    grid.appendChild(col);
   }
   bindCards(grid);
+  grid.querySelectorAll(".wkempty").forEach(el =>
+    el.onclick = () => openModal(null, el.dataset.date));
 }
-
 function renderMonth(map, today) {
   const head = $("mhead"); head.innerHTML = "";
   for (let i=0;i<7;i++) { const w=document.createElement("div"); w.className="wd"; w.textContent=JOURS_C[i]; head.appendChild(w); }
@@ -616,25 +642,30 @@ function renderMonth(map, today) {
   const first = new Date(moisRef.getFullYear(), moisRef.getMonth(), 1);
   const start = lundi(first);
   const dim = new Date(moisRef.getFullYear(), moisRef.getMonth()+1, 0).getDate();
-  for (let i=0;i<42;i++) {
+  const offset = (first.getDay()+6)%7;
+  const rows = Math.ceil((offset + dim) / 7);
+  const cells = rows * 7;
+  for (let i=0;i<cells;i++) {
     const d = addDays(start, i);
+    const ds = iso(d);
     const inMonth = d.getMonth() === moisRef.getMonth();
-    if (i >= 35 && inMonth === false && !map[iso(d)]) {
-      // ligne vide éventuelle : on continue, cellules masquées visuellement
-    }
     const cell = document.createElement("div");
-    cell.className = "mday" + (inMonth ? "" : " off") + (iso(d)===today ? " today" : "");
-    const list = map[iso(d)] || [];
-    let inner = '<div class="dn">'+(inMonth ? JOURS_C[(d.getDay()+6)%7] : "")+'<span class="n">'+d.getDate()+'</span></div>';
+    cell.className = "mday" + (inMonth ? "" : " off") + (ds===today ? " today" : "");
+    const list = map[ds] || [];
+    let inner = '<div class="dn"><span class="n">'+d.getDate()+'</span>'
+      + (i < 7 ? '<span class="w2">'+JOURS_C[i]+'</span>' : "") + "</div>";
     list.slice(0,3).forEach(o => { inner += evCard(o, true); });
-    if (list.length > 3) inner += '<span class="more">+'+(list.length-3)+' autres</span>';
+    if (list.length > 3) inner += '<span class="more">+'+(list.length-3)+" autres</span>";
+    if (inMonth && !list.length) inner += '<button class="addDay" data-date="'+ds+'" title="Ajouter un événement">+</button>';
     cell.innerHTML = inner;
     grid.appendChild(cell);
   }
   bindCards(grid);
+  grid.querySelectorAll(".addDay").forEach(el =>
+    el.onclick = () => openModal(null, el.dataset.date));
 }
 
-function openModal(id) {
+function openModal(id, presetDate) {
   editId = id || null;
   $("modalTitle").textContent = id ? "Modifier l'événement" : "Nouvel événement";
   $("delBtn").style.display = id ? "" : "none";
@@ -644,7 +675,7 @@ function openModal(id) {
   CATS.forEach(c => { const o=document.createElement("option"); o.value=c; o.textContent=c; cs.appendChild(o); });
   const e = id ? state.events.find(x=>x.id===id) : null;
   $("fTitre").value = e ? e.titre : "";
-  $("fDate").value = e ? e.date : iso(new Date());
+  $("fDate").value = e ? e.date : (presetDate || iso(new Date()));
   $("fHeure").value = e ? (e.heure||"") : "";
   $("fLieu").value = e ? (e.lieu||"") : "";
   $("fNotes").value = e ? (e.notes||"") : "";
