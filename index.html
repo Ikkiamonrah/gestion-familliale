@@ -126,12 +126,12 @@
 </head>
 <body>
 <header>
-  <button class="iconBtn" id="setBtn" title="Réglages">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:19px;height:19px"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.33 1.88l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.88-.33 1.7 1.7 0 00-1 1.56V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1.1-1.56 1.7 1.7 0 00-1.88.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.33-1.88 1.7 1.7 0 00-1.56-1H3a2 2 0 110-4h.09a1.7 1.7 0 001.56-1.1 1.7 1.7 0 00-.33-1.88l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.88.33h0a1.7 1.7 0 001-1.56V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.56 1.7 1.7 0 001.88-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.33 1.88v0a1.7 1.7 0 001.56 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/></svg>
-  </button>
   <svg class="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b0d14" stroke="#3a3f55"/><rect x="12" y="16" width="40" height="8" rx="5" fill="#8b5cf6"/><path d="M19 33h26M19 40h26M19 47h16" stroke="#8b93a7" stroke-width="3" stroke-linecap="round"/></svg>
   <h1>Planning Famille</h1>
   <div class="spacer"></div>
+  <button class="iconBtn" id="setBtn" title="Réglages">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:19px;height:19px"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.33 1.88l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.88-.33 1.7 1.7 0 00-1 1.56V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1.1-1.56 1.7 1.7 0 00-1.88.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.33-1.88 1.7 1.7 0 00-1.56-1H3a2 2 0 110-4h.09a1.7 1.7 0 001.56-1.1 1.7 1.7 0 00-.33-1.88l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.88.33h0a1.7 1.7 0 001-1.56V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.56 1.7 1.7 0 001.88-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.33 1.88v0a1.7 1.7 0 001.56 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/></svg>
+  </button>
 </header>
 <div class="wrap">
   <div class="statline" id="stats"></div>
@@ -158,8 +158,6 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2M15 17h2"/></svg>Mois</button>
   <button data-v="ajout" id="tabAjout">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Ajouter</button>
-  <button data-v="donnees" id="tabDonnees">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Données</button>
 </nav>
 <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
 
@@ -204,29 +202,23 @@
     <button class="btn sec themeOpt" data-t="light" style="width:100%;margin-bottom:8px">☀ Clair</button>
     <button class="btn sec themeOpt" data-t="dark" style="width:100%;margin-bottom:8px">☾ Sombre</button>
     <button class="btn sec themeOpt" data-t="system" style="width:100%;margin-bottom:8px">⚙ Système</button>
-    <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.6">
+    <p style="font-size:12.5px;color:var(--muted);margin:8px 0 14px;line-height:1.6">
       « Système » suit automatiquement le réglage clair ou sombre de votre appareil.
     </p>
-    <div class="actions">
-      <div class="spacer"></div>
-      <button class="btn sec sm" id="themeCloseBtn">Fermer</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal" id="dataModal">
-  <div class="sheet">
-    <h3>Données</h3>
-    <button class="btn sec" id="expJsonBtn" style="width:100%;margin-bottom:10px">⬇ Exporter (JSON)</button>
-    <button class="btn sec" id="expCsvBtn" style="width:100%;margin-bottom:10px">⬇ Exporter (CSV)</button>
-    <button class="btn" id="impBtn" style="width:100%">⬆ Importer (JSON)</button>
-    <p style="font-size:12.5px;color:var(--muted);margin:14px 0 0;line-height:1.6">
+    <label>Membres (prénoms)</label>
+    <div id="membresList"></div>
+    <button class="btn sec" id="addMembreBtn" style="width:100%;margin-bottom:14px">+ Ajouter un membre</button>
+    <label>Données</label>
+    <button class="btn sec" id="expJsonBtn" style="width:100%;margin-bottom:8px">⬇ Exporter (JSON)</button>
+    <button class="btn sec" id="expCsvBtn" style="width:100%;margin-bottom:8px">⬇ Exporter (CSV)</button>
+    <button class="btn" id="impBtn" style="width:100%;margin-bottom:0">⬆ Importer (JSON)</button>
+    <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.6">
       L'export JSON contient l'intégralité du planning (membres, événements, récurrences).
       L'import remplace le planning actuel après confirmation.
     </p>
     <div class="actions">
       <div class="spacer"></div>
-      <button class="btn sec sm" id="dataCloseBtn">Fermer</button>
+      <button class="btn sec sm" id="themeCloseBtn">Fermer</button>
     </div>
   </div>
 </div>
@@ -239,7 +231,7 @@ const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"
 const JOURS_C = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const KEY = "planning-famille-v2";
-const APPV = "1.0.3";
+const APPV = "1.0.4";
 const uid = () => Math.random().toString(36).slice(2,10);
 const iso = d => { const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
 const lundi = base => { const d=new Date(base); const j=(d.getDay()+6)%7; d.setDate(d.getDate()-j); return d; };
@@ -295,10 +287,49 @@ function setThemePref(v) {
 $("setBtn").onclick = () => {
   document.querySelectorAll("#themeSheet button[data-t]").forEach(b =>
     b.classList.toggle("act", b.dataset.t === themePref()));
+  renderMembresList();
   $("themeSheet").classList.add("open");
 };
 document.querySelectorAll("#themeSheet button[data-t]").forEach(b =>
   b.onclick = () => { setThemePref(b.dataset.t); });
+function renderMembresList() {
+  const box = $("membresList");
+  box.innerHTML = "";
+  state.membres.forEach(m => {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;gap:8px;margin-bottom:8px";
+    const dot = document.createElement("span");
+    dot.style.cssText = "width:12px;height:12px;border-radius:50%;flex:0 0 auto;background:" + m.couleur;
+    const inp = document.createElement("input");
+    inp.value = m.nom;
+    inp.placeholder = "Prénom";
+    inp.style.marginBottom = "0";
+    inp.oninput = () => {
+      m.nom = inp.value.trim() || m.nom;
+      save(); render();
+    };
+    const del = document.createElement("button");
+    del.textContent = "×";
+    del.title = "Supprimer le membre";
+    del.style.cssText = "background:none;border:none;color:var(--del);font-size:18px;cursor:pointer;padding:4px 6px;font-family:inherit";
+    del.onclick = () => {
+      const nb = state.events.filter(e => e.membreId === m.id).length;
+      if (!confirm("Supprimer " + m.nom + (nb ? " et ses " + nb + " événements" : "") + " ?")) return;
+      state.membres = state.membres.filter(x => x.id !== m.id);
+      state.events = state.events.filter(e => e.membreId !== m.id);
+      save(); renderMembresList(); render();
+    };
+    row.appendChild(dot); row.appendChild(inp); row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+$("addMembreBtn").onclick = () => {
+  const nom = prompt("Prénom du membre ?");
+  if (nom && nom.trim()) {
+    state.membres.push({ id: uid(), nom: nom.trim(), couleur: COLORS[state.membres.length % COLORS.length] });
+    save(); renderMembresList(); render();
+  }
+};
 $("themeCloseBtn").onclick = () => $("themeSheet").classList.remove("open");
 $("themeSheet").onclick = e => { if (e.target === $("themeSheet")) $("themeSheet").classList.remove("open"); };
 
@@ -473,9 +504,6 @@ function openModal(id) {
 $("tabAjout").onclick = () => openModal(null);
 $("tabSemaine").onclick = () => { vue = "semaine"; render(); };
 $("tabMois").onclick = () => { vue = "mois"; render(); };
-$("tabDonnees").onclick = () => $("dataModal").classList.add("open");
-$("dataCloseBtn").onclick = () => $("dataModal").classList.remove("open");
-$("dataModal").onclick = e => { if (e.target === $("dataModal")) $("dataModal").classList.remove("open"); };
 $("cancelBtn").onclick = () => $("modal").classList.remove("open");
 $("modal").onclick = e => { if (e.target === $("modal")) $("modal").classList.remove("open"); };
 $("delBtn").onclick = () => {
