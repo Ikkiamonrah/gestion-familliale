@@ -82,6 +82,24 @@
     background:rgba(139,92,246,.15); border-radius:5px; padding:1px 6px; margin-left:auto; }
   .ev .rec { font-size:10px; color:var(--def1); }
   .empty { font-size:12px; color:var(--muted); font-style:italic; }
+  /* Tâches */
+  .task { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px;
+    margin-bottom:10px; display:flex; align-items:center; gap:12px; }
+  .task.done { opacity:.5; }
+  .task .body { flex:1; min-width:0; cursor:pointer; }
+  .task .t { font-weight:650; font-size:14.5px; }
+  .task.done .t { text-decoration:line-through; }
+  .task .m { color:var(--muted); font-size:12.5px; margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .task .m .dot { display:inline-block; width:7px; height:7px; border-radius:50%; }
+  .task .m .late { color:var(--del); font-weight:600; }
+  .prio { font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; border-radius:5px; padding:1px 7px; }
+  .prio.haute { background:rgba(249,115,22,.15); color:var(--def1); }
+  .prio.normale { background:rgba(139,92,246,.15); color:var(--accenttx); }
+  .prio.basse { background:var(--btnsec); color:var(--btnsectx); }
+  .tchk { flex:0 0 auto; width:22px; height:22px; border-radius:50%; border:2px solid var(--muted2);
+    background:none; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+  .tchk.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .tchk svg { width:12px; height:12px; }
   /* Vue mois */
   .monthgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
   .monthgrid .wd { text-align:center; font-size:11px; color:var(--muted); font-weight:650; padding:2px 0; }
@@ -147,6 +165,10 @@
     <div class="monthgrid" id="mhead"></div>
     <div class="monthgrid" id="mgrid" style="row-gap:6px"></div>
   </div>
+  <div id="tasksView" style="display:none">
+    <div id="tasksList"></div>
+    <button class="btn sec" id="addTaskBtn" style="width:100%;margin-top:4px">+ Ajouter une tâche</button>
+  </div>
 </div>
 
 <footer style="text-align:center;color:var(--muted2);font-size:11px;letter-spacing:.3px;padding:6px 0 18px" id="footer"></footer>
@@ -156,6 +178,8 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3M7 17h3M13 13h4"/></svg>Semaine</button>
   <button data-v="mois" id="tabMois">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2M15 17h2"/></svg>Mois</button>
+  <button data-v="taches" id="tabTaches">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7l2.5 2.5L11 5"/><path d="M4 17l2.5 2.5L11 15"/><path d="M13 8h8M13 12h8M13 16h5"/></svg>Tâches</button>
   <button data-v="ajout" id="tabAjout">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Ajouter</button>
 </nav>
@@ -190,6 +214,32 @@
       <div class="spacer"></div>
       <button class="btn sec sm" id="cancelBtn">Annuler</button>
       <button class="btn" id="saveBtn">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="taskModal">
+  <div class="sheet">
+    <h3 id="taskTitle">Nouvelle tâche</h3>
+    <label>Intitulé</label>
+    <input id="tTitre" placeholder="Ex : Courses, Devoirs, Sortir les poubelles" />
+    <div class="row2">
+      <div><label>Responsable</label><select id="tMembre"></select></div>
+      <div><label>Priorité</label><select id="tPrio">
+        <option value="normale">Normale</option>
+        <option value="haute">Haute</option>
+        <option value="basse">Basse</option>
+      </select></div>
+    </div>
+    <label>Échéance (optionnel)</label>
+    <input type="date" id="tEch" />
+    <label>Notes (optionnel)</label>
+    <textarea id="tNotes" rows="2"></textarea>
+    <div class="actions">
+      <button class="del" id="tDelBtn" style="display:none">Supprimer</button>
+      <div class="spacer"></div>
+      <button class="btn sec sm" id="tCancelBtn">Annuler</button>
+      <button class="btn" id="tSaveBtn">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -247,7 +297,7 @@ const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"
 const JOURS_C = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const KEY = "planning-famille-v2";
-const APPV = "1.0.7";
+const APPV = "1.0.8";
 const uid = () => Math.random().toString(36).slice(2,10);
 const iso = d => { const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
 const lundi = base => { const d=new Date(base); const j=(d.getDay()+6)%7; d.setDate(d.getDate()-j); return d; };
@@ -256,7 +306,7 @@ const addWeeks = (d,n)=>addDays(d,n*7);
 const addMonths = (d,n)=>{ const c=new Date(d); const day=c.getDate(); c.setMonth(c.getMonth()+n);
   if (c.getDate()<day) c.setDate(0); return c; };
 
-let state = { membres: [], events: [] };
+let state = { membres: [], events: [], tasks: [] };
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) state = JSON.parse(raw);
@@ -265,6 +315,7 @@ try {
     if (old) { const o = JSON.parse(old); state.membres = o.membres||[]; state.events = (o.events||[]).map(e=>({...e, rec:"none"})); }
   }
 } catch(e){}
+if (!Array.isArray(state.tasks)) state.tasks = [];
 if (!state.membres.length) {
   state.membres = [
     { id:"m1", nom:"Papa", couleur:COLORS[0] },
@@ -413,17 +464,27 @@ function render() {
   const today = iso(new Date());
   // Stats + libellé période
   const isWeek = vue === "semaine";
+  const isTasks = vue === "taches";
   const from = isWeek ? semaine : new Date(moisRef.getFullYear(), moisRef.getMonth(), 1);
   const to = isWeek ? addDays(semaine, 6) : new Date(moisRef.getFullYear(), moisRef.getMonth()+1, 0);
-  const map = eventsParJour(from, to);
+  const map = isTasks ? {} : eventsParJour(from, to);
   const nbPeriode = Object.values(map).reduce((n,l)=>n+l.length, 0);
-  $("stats").innerHTML =
-    "<div><b>"+state.events.length+"</b> événements</div>" +
-    "<div><b>"+nbPeriode+"</b> " + (isWeek ? "cette semaine" : "ce mois") + "</div>" +
-    "<div><b>"+state.membres.length+"</b> membres</div>";
-  $("periodLbl").textContent = isWeek
-    ? "Semaine du " + semaine.getDate() + "/" + (semaine.getMonth()+1) + " au " + to.getDate() + "/" + (to.getMonth()+1)
-    : MOIS[moisRef.getMonth()].charAt(0).toUpperCase() + MOIS[moisRef.getMonth()].slice(1) + " " + moisRef.getFullYear();
+  const tOpen = state.tasks.filter(t=>!t.fait).length;
+  if (isTasks) {
+    $("stats").innerHTML =
+      "<div><b>"+tOpen+"</b> à faire</div>" +
+      "<div><b>"+(state.tasks.length-tOpen)+"</b> terminées</div>" +
+      "<div><b>"+state.membres.length+"</b> membres</div>";
+    $("periodLbl").textContent = "Tâches";
+  } else {
+    $("stats").innerHTML =
+      "<div><b>"+state.events.length+"</b> événements</div>" +
+      "<div><b>"+nbPeriode+"</b> " + (isWeek ? "cette semaine" : "ce mois") + "</div>" +
+      "<div><b>"+state.membres.length+"</b> membres</div>";
+    $("periodLbl").textContent = isWeek
+      ? "Semaine du " + semaine.getDate() + "/" + (semaine.getMonth()+1) + " au " + to.getDate() + "/" + (to.getMonth()+1)
+      : MOIS[moisRef.getMonth()].charAt(0).toUpperCase() + MOIS[moisRef.getMonth()].slice(1) + " " + moisRef.getFullYear();
+  }
   // Chips membres
   const ch = $("chips"); ch.innerHTML = "";
   const allChip = document.createElement("button");
@@ -450,13 +511,87 @@ function render() {
   ch.appendChild(addChip);
   // Vues
   $("weekView").style.display = isWeek ? "" : "none";
-  $("monthView").style.display = isWeek ? "none" : "";
+  $("monthView").style.display = (!isWeek && !isTasks) ? "" : "none";
+  $("tasksView").style.display = isTasks ? "" : "none";
+  document.querySelector(".navrow").style.display = isTasks ? "none" : "";
   $("tabSemaine").classList.toggle("act", isWeek);
-  $("tabMois").classList.toggle("act", !isWeek);
+  $("tabMois").classList.toggle("act", !isWeek && !isTasks);
+  $("tabTaches").classList.toggle("act", isTasks);
   $("prevBtn").textContent = isWeek ? "← Semaine" : "← Mois";
   $("nextBtn").textContent = isWeek ? "Semaine →" : "Mois →";
-  if (isWeek) renderWeek(map, today); else renderMonth(map, today);
+  if (isTasks) renderTasks(); else if (isWeek) renderWeek(map, today); else renderMonth(map, today);
 }
+
+// ---------- Tâches ----------
+const PRIO_RANK = { haute: 0, normale: 1, basse: 2 };
+function renderTasks() {
+  const list = $("tasksList");
+  list.innerHTML = "";
+  const tasks = state.tasks
+    .filter(t => filtre === "tous" || t.membreId === filtre)
+    .sort((a, b) => (a.fait - b.fait)
+      || ((a.echeance || "9999-99-99").localeCompare(b.echeance || "9999-99-99"))
+      || (PRIO_RANK[a.prio||"normale"] - PRIO_RANK[b.prio||"normale"])
+      || a.titre.localeCompare(b.titre));
+  if (!tasks.length) {
+    list.innerHTML = '<p class="empty" style="text-align:center;padding:32px 12px">Aucune tâche pour le moment</p>';
+    return;
+  }
+  const today = iso(new Date());
+  tasks.forEach(t => {
+    const card = document.createElement("div");
+    card.className = "task" + (t.fait ? " done" : "");
+    const late = !t.fait && t.echeance && t.echeance < today;
+    card.innerHTML =
+      '<button class="tchk'+(t.fait?' on':'')+'" data-c="'+t.id+'">'
+      + (t.fait ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>' : '') + '</button>'
+      + '<div class="body" data-e="'+t.id+'"><div class="t">'+esc(t.titre)+'</div>'
+      + '<div class="m"><span class="dot" style="background:'+coulM(t.membreId)+'"></span>'+esc(nomM(t.membreId))
+      + (t.echeance ? '<span class="'+(late?'late':'')+'">· échéance '+t.echeance.split("-").reverse().join("/")+(late?" (en retard)":"")+'</span>' : '')
+      + '<span class="prio '+(t.prio||"normale")+'">'+(t.prio||"normale")+'</span></div></div>';
+    list.appendChild(card);
+  });
+  list.querySelectorAll(".tchk").forEach(b => b.onclick = () => {
+    const t = state.tasks.find(x => x.id === b.dataset.c);
+    if (!t) return;
+    t.fait = !t.fait;
+    save(); renderTasks(); render();
+  });
+  list.querySelectorAll(".body").forEach(el => el.onclick = () => openTaskModal(el.dataset.e));
+}
+
+let editTaskId = null;
+function openTaskModal(id) {
+  editTaskId = id || null;
+  $("taskTitle").textContent = id ? "Modifier la tâche" : "Nouvelle tâche";
+  $("tDelBtn").style.display = id ? "" : "none";
+  const sel = $("tMembre"); sel.innerHTML = "";
+  state.membres.forEach(m => { const o = document.createElement("option"); o.value = m.id; o.textContent = m.nom; sel.appendChild(o); });
+  const t = id ? state.tasks.find(x => x.id === id) : null;
+  $("tTitre").value = t ? t.titre : "";
+  $("tPrio").value = t ? (t.prio || "normale") : "normale";
+  $("tEch").value = t ? (t.echeance || "") : "";
+  $("tNotes").value = t ? (t.notes || "") : "";
+  if (t) sel.value = t.membreId;
+  $("taskModal").classList.add("open");
+}
+$("addTaskBtn").onclick = () => openTaskModal(null);
+$("tCancelBtn").onclick = () => $("taskModal").classList.remove("open");
+$("taskModal").onclick = e => { if (e.target === $("taskModal")) $("taskModal").classList.remove("open"); };
+$("tDelBtn").onclick = () => {
+  if (!confirm("Supprimer cette tâche ?")) return;
+  state.tasks = state.tasks.filter(t => t.id !== editTaskId);
+  save(); $("taskModal").classList.remove("open"); render();
+};
+$("tSaveBtn").onclick = () => {
+  const titre = $("tTitre").value.trim();
+  if (!titre) { $("tTitre").focus(); return; }
+  const data = { titre, membreId: $("tMembre").value, prio: $("tPrio").value,
+    echeance: $("tEch").value, notes: $("tNotes").value.trim() };
+  if (editTaskId) state.tasks = state.tasks.map(t => t.id === editTaskId ? Object.assign({}, t, data) : t);
+  else state.tasks.push(Object.assign({ id: uid(), fait: false }, data));
+  save(); $("taskModal").classList.remove("open"); render(); toast("Tâche enregistrée");
+};
 
 function renderWeek(map, today) {
   const grid = $("grid"); grid.innerHTML = "";
@@ -518,9 +653,10 @@ function openModal(id) {
   $("modal").classList.add("open");
 }
 
-$("tabAjout").onclick = () => openModal(null);
+$("tabAjout").onclick = () => { if (vue === "taches") openTaskModal(null); else openModal(null); };
 $("tabSemaine").onclick = () => { vue = "semaine"; render(); };
 $("tabMois").onclick = () => { vue = "mois"; render(); };
+$("tabTaches").onclick = () => { vue = "taches"; render(); };
 $("cancelBtn").onclick = () => $("modal").classList.remove("open");
 $("modal").onclick = e => { if (e.target === $("modal")) $("modal").classList.remove("open"); };
 $("delBtn").onclick = () => {
@@ -561,7 +697,7 @@ function download(name, text, mime) {
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 $("expJsonBtn").onclick = () => {
-  download("planning-famille-" + iso(new Date()) + ".json", JSON.stringify({ app: "Planning Famille", version: APPV, date: iso(new Date()), membres: state.membres, events: state.events }, null, 2), "application/json");
+  download("planning-famille-" + iso(new Date()) + ".json", JSON.stringify({ app: "Planning Famille", version: APPV, date: iso(new Date()), membres: state.membres, events: state.events, tasks: state.tasks }, null, 2), "application/json");
   toast("Export JSON téléchargé");
 };
 $("expCsvBtn").onclick = () => {
@@ -585,7 +721,9 @@ $("fileInput").onchange = e => {
       state.membres = mb.map(m => ({ id: m.id || uid(), nom: m.nom || "?", couleur: m.couleur || "#64748b" }));
       state.events = ev.map(v => ({ id: v.id || uid(), titre: v.titre, date: v.date, heure: v.heure||"",
         membreId: v.membreId, categorie: v.categorie || "Autre", rec: v.rec || "none", lieu: v.lieu||"", notes: v.notes||"" }));
-      save(); render(); toast("Import réussi : " + state.events.length + " événements");
+      state.tasks = (Array.isArray(data.tasks) ? data.tasks : []).map(v => ({ id: v.id || uid(), titre: v.titre,
+        membreId: v.membreId, prio: v.prio || "normale", echeance: v.echeance || "", notes: v.notes || "", fait: !!v.fait }));
+      save(); render(); toast("Import réussi : " + state.events.length + " événements, " + state.tasks.length + " tâches");
     } catch (err) { toast("Fichier JSON invalide"); }
     e.target.value = "";
   };
@@ -627,6 +765,8 @@ function applyRemote(data, c, sha) {
   state.membres = mb.map(m => ({ id: m.id || uid(), nom: m.nom || "?", couleur: m.couleur || "#64748b" }));
   state.events = ev.map(v => ({ id: v.id || uid(), titre: v.titre, date: v.date, heure: v.heure || "",
     membreId: v.membreId, categorie: v.categorie || "Autre", rec: v.rec || "none", lieu: v.lieu || "", notes: v.notes || "" }));
+  state.tasks = (Array.isArray(data.tasks) ? data.tasks : []).map(v => ({ id: v.id || uid(), titre: v.titre,
+    membreId: v.membreId, prio: v.prio || "normale", echeance: v.echeance || "", notes: v.notes || "", fait: !!v.fait }));
   save(); render();
   if ($("themeSheet").classList.contains("open")) renderMembresList();
   ghSaveCfg(Object.assign(ghCfg(), { lastSha: sha }));
@@ -643,7 +783,7 @@ async function ghPush() {
     else if (head.status !== 404) throw new Error("lecture du dépôt : " + head.status);
     const body = { message: "Planning Famille " + iso(new Date()) + " · version " + APPV,
       branch: c.branch, content: b64e(JSON.stringify({ app: "Planning Famille", version: APPV, date: iso(new Date()),
-        membres: state.membres, events: state.events }, null, 2)) };
+        membres: state.membres, events: state.events, tasks: state.tasks }, null, 2)) };
     if (sha) body.sha = sha;
     const put = await fetch(ghApiUrl(c), { method: "PUT",
       headers: { Authorization: "Bearer " + c.token, Accept: "application/vnd.github+json", "Content-Type": "application/json" },

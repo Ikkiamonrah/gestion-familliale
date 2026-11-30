@@ -1,4 +1,4 @@
-const CACHE = "planning-famille-v10";
+const CACHE = "planning-famille-v11";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", e => {
