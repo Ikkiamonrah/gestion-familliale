@@ -212,9 +212,25 @@
     <button class="btn sec" id="expJsonBtn" style="width:100%;margin-bottom:8px">⬇ Exporter (JSON)</button>
     <button class="btn sec" id="expCsvBtn" style="width:100%;margin-bottom:8px">⬇ Exporter (CSV)</button>
     <button class="btn" id="impBtn" style="width:100%;margin-bottom:0">⬆ Importer (JSON)</button>
-    <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.6">
+    <p style="font-size:12.5px;color:var(--muted);margin:10px 0 16px;line-height:1.6">
       L'export JSON contient l'intégralité du planning (membres, événements, récurrences).
       L'import remplace le planning actuel après confirmation.
+    </p>
+    <label>Synchronisation GitHub</label>
+    <input id="ghOwner" placeholder="Propriétaire (ex : Ikkiamonrah)" />
+    <input id="ghRepo" placeholder="Dépôt privé (ex : planning-famille-data)" />
+    <input id="ghPath" placeholder="Fichier (ex : planning.json)" />
+    <input id="ghToken" type="password" placeholder="Jeton d'accès GitHub (fine-grained)" />
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <input type="checkbox" id="ghAutopull" style="width:auto;margin:0" />
+      Récupérer automatiquement à l'ouverture
+    </label>
+    <button class="btn" id="ghPushBtn" style="width:100%">⬆ Envoyer vers GitHub</button>
+    <button class="btn sec" id="ghPullBtn" style="width:100%;margin:8px 0 0 0">⬇ Récupérer depuis GitHub</button>
+    <p id="ghStatus" style="font-size:12.5px;color:var(--accenttx);margin:10px 0 0"></p>
+    <p style="font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.6">
+      Créez un dépôt privé pour les données, puis un jeton « fine-grained » limité à ce seul dépôt
+      avec l'autorisation « Contents : Read and write ». Le jeton reste stocké sur cet appareil uniquement.
     </p>
     <div class="actions">
       <div class="spacer"></div>
@@ -231,7 +247,7 @@ const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"
 const JOURS_C = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const KEY = "planning-famille-v2";
-const APPV = "1.0.4";
+const APPV = "1.0.5";
 const uid = () => Math.random().toString(36).slice(2,10);
 const iso = d => { const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
 const lundi = base => { const d=new Date(base); const j=(d.getDay()+6)%7; d.setDate(d.getDate()-j); return d; };
@@ -288,6 +304,7 @@ $("setBtn").onclick = () => {
   document.querySelectorAll("#themeSheet button[data-t]").forEach(b =>
     b.classList.toggle("act", b.dataset.t === themePref()));
   renderMembresList();
+  ghFill();
   $("themeSheet").classList.add("open");
 };
 document.querySelectorAll("#themeSheet button[data-t]").forEach(b =>
@@ -574,6 +591,91 @@ $("fileInput").onchange = e => {
   };
   reader.readAsText(file);
 };
+
+// Synchronisation GitHub
+const GHKEY = "pf-gh";
+const b64e = s => btoa(unescape(encodeURIComponent(s)));
+const b64d = s => decodeURIComponent(escape(atob(String(s).replace(/\s/g, ""))));
+function ghCfg() { try { return JSON.parse(localStorage.getItem(GHKEY)) || {}; } catch(e) { return {}; } }
+function ghSaveCfg(c) { try { localStorage.setItem(GHKEY, JSON.stringify(c)); } catch(e){} }
+function ghFill() {
+  const c = ghCfg();
+  $("ghOwner").value = c.owner || "";
+  $("ghRepo").value = c.repo || "";
+  $("ghPath").value = c.path || "planning.json";
+  $("ghToken").value = c.token || "";
+  $("ghAutopull").checked = !!c.autopull;
+  ghStatus("");
+}
+function ghReadCfg() {
+  const c = { owner: $("ghOwner").value.trim(), repo: $("ghRepo").value.trim(),
+    path: $("ghPath").value.trim() || "planning.json", branch: "main",
+    token: $("ghToken").value.trim(), autopull: $("ghAutopull").checked };
+  const prev = ghCfg();
+  if (prev.lastSha) c.lastSha = prev.lastSha;
+  ghSaveCfg(c);
+  return c;
+}
+function ghStatus(msg) { $("ghStatus").textContent = msg; }
+function ghApiUrl(c) {
+  return "https://api.github.com/repos/" + encodeURIComponent(c.owner) + "/" + encodeURIComponent(c.repo)
+    + "/contents/" + c.path.split("/").map(encodeURIComponent).join("/");
+}
+function applyRemote(data, c, sha) {
+  const mb = data.membres, ev = data.events;
+  if (!Array.isArray(mb) || !Array.isArray(ev)) throw new Error("format invalide");
+  state.membres = mb.map(m => ({ id: m.id || uid(), nom: m.nom || "?", couleur: m.couleur || "#64748b" }));
+  state.events = ev.map(v => ({ id: v.id || uid(), titre: v.titre, date: v.date, heure: v.heure || "",
+    membreId: v.membreId, categorie: v.categorie || "Autre", rec: v.rec || "none", lieu: v.lieu || "", notes: v.notes || "" }));
+  save(); render();
+  if ($("themeSheet").classList.contains("open")) renderMembresList();
+  ghSaveCfg(Object.assign(ghCfg(), { lastSha: sha }));
+}
+async function ghPush() {
+  const c = ghReadCfg();
+  if (!c.owner || !c.repo || !c.token) { ghStatus("Renseignez propriétaire, dépôt et jeton."); return; }
+  ghStatus("Envoi en cours…");
+  try {
+    let sha;
+    const head = await fetch(ghApiUrl(c) + "?ref=" + c.branch, {
+      headers: { Authorization: "Bearer " + c.token, Accept: "application/vnd.github+json" } });
+    if (head.ok) sha = (await head.json()).sha;
+    else if (head.status !== 404) throw new Error("lecture du dépôt : " + head.status);
+    const body = { message: "Planning Famille " + iso(new Date()) + " · version " + APPV,
+      branch: c.branch, content: b64e(JSON.stringify({ app: "Planning Famille", version: APPV, date: iso(new Date()),
+        membres: state.membres, events: state.events }, null, 2)) };
+    if (sha) body.sha = sha;
+    const put = await fetch(ghApiUrl(c), { method: "PUT",
+      headers: { Authorization: "Bearer " + c.token, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+      body: JSON.stringify(body) });
+    if (!put.ok) throw new Error("envoi : " + put.status);
+    const out = await put.json();
+    ghSaveCfg(Object.assign(c, { lastSha: out.content.sha }));
+    ghStatus("Planning envoyé ✓");
+    toast("Planning envoyé vers GitHub");
+  } catch (e) { ghStatus("Échec : " + e.message); }
+}
+async function ghPull(auto) {
+  const c = ghCfg();
+  if (!c.owner || !c.repo || !c.token) { if (!auto) ghStatus("Renseignez propriétaire, dépôt et jeton."); return; }
+  if (!auto) ghStatus("Récupération en cours…");
+  try {
+    const res = await fetch(ghApiUrl(c) + "?ref=" + (c.branch || "main"), {
+      headers: { Authorization: "Bearer " + c.token, Accept: "application/vnd.github+json" } });
+    if (!res.ok) throw new Error(res.status === 404 ? "fichier introuvable dans le dépôt" : "accès : " + res.status);
+    const j = await res.json();
+    if (auto && j.sha === (c.lastSha || null)) return;
+    const data = JSON.parse(b64d(j.content));
+    const apply = () => applyRemote(data, c, j.sha);
+    if (auto) { apply(); toast("Planning synchronisé depuis GitHub"); }
+    else if (confirm("Remplacer le planning local par la version GitHub (" + (data.events||[]).length + " événements) ?")) {
+      apply(); ghStatus("Planning récupéré ✓");
+    }
+  } catch (e) { if (!auto) ghStatus("Échec : " + e.message); else console.warn("Sync:", e.message); }
+}
+$("ghPushBtn").onclick = ghPush;
+$("ghPullBtn").onclick = () => ghPull(false);
+if (ghCfg().autopull && ghCfg().token) ghPull(true);
 
 $("footer").textContent = "Planning Famille · version " + APPV;
 render();
