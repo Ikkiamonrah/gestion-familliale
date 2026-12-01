@@ -117,10 +117,16 @@
   .tchk svg { width:12px; height:12px; }
   /* Vue mois */
   .monthgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  #mgrid { grid-auto-rows:1fr; align-items:stretch; }
   .monthgrid .wd { text-align:center; font-size:10.5px; color:var(--muted); font-weight:650;
     background:var(--btnsec); border:1px solid var(--line); border-radius:8px; padding:4px 0; }
   .mday { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:7px;
-    min-height:88px; position:relative; }
+    min-height:88px; position:relative; overflow:hidden; }
+  .mday.open { overflow:visible; min-height:0; }
+  .mday:not(.open) .mev:nth-of-type(n+4) { display:none; }
+  .more { font-size:10.5px; color:var(--accenttx); background:var(--btnsec); border:1px solid var(--line);
+    border-radius:6px; padding:2px 7px; cursor:pointer; font-family:inherit; margin-bottom:2px; }
+  .more:hover { border-color:var(--accent); }
   .mday.off { opacity:.38; }
   .mday.today { border-color:rgba(139,92,246,.55); box-shadow:0 0 0 1px rgba(139,92,246,.3) inset; }
   .mday .dn { display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; }
@@ -138,7 +144,6 @@
   .mev:hover { border-color: var(--accent); }
   .mev .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; vertical-align:0; }
   .mev .hh { color:var(--accenttx); font-weight:650; margin-right:3px; font-variant-numeric:tabular-nums; }
-  .more { font-size:10.5px; color:var(--muted); font-style:italic; }
   .modal { position:fixed; inset:0; background:var(--overlay); backdrop-filter: blur(4px);
     display:none; align-items:flex-start; justify-content:center; z-index:20; padding:16px; overflow:auto; }
   .modal.open { display:flex; }
@@ -369,7 +374,7 @@ const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"
 const JOURS_C = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const KEY = "planning-famille-v2";
-const APPV = "1.0.10";
+const APPV = "1.0.11";
 const uid = () => Math.random().toString(36).slice(2,10);
 const iso = d => { const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
 const lundi = base => { const d=new Date(base); const j=(d.getDay()+6)%7; d.setDate(d.getDate()-j); return d; };
@@ -589,8 +594,8 @@ function render() {
   $("tabSemaine").classList.toggle("act", isWeek);
   $("tabMois").classList.toggle("act", !isWeek && !isTasks);
   $("tabTaches").classList.toggle("act", isTasks);
-  $("prevBtn").textContent = isWeek ? "← Semaine" : "← Mois";
-  $("nextBtn").textContent = isWeek ? "Semaine →" : "Mois →";
+  $("prevBtn").textContent = "←";
+  $("nextBtn").textContent = "→";
   if (isTasks) renderTasks(); else if (isWeek) renderWeek(map, today); else renderMonth(map, today);
 }
 
@@ -704,8 +709,8 @@ function renderMonth(map, today) {
     const list = map[ds] || [];
     let inner = '<div class="dn"><span class="n">'+d.getDate()+'</span>'
       + (i < 7 ? '<span class="w2">'+JOURS_C[i]+'</span>' : "") + "</div>";
-    list.slice(0,3).forEach(o => { inner += evCard(o, true); });
-    if (list.length > 3) inner += '<span class="more">+'+(list.length-3)+" autres</span>";
+    list.forEach(o => { inner += evCard(o, true); });
+    if (list.length > 3) inner += '<button class="more" data-more="1">+'+(list.length-3)+" autres</button>";
     if (inMonth && !list.length) inner += '<button class="addDay" data-date="'+ds+'" title="Ajouter un événement">+</button>';
     cell.innerHTML = inner;
     grid.appendChild(cell);
@@ -713,6 +718,8 @@ function renderMonth(map, today) {
   bindCards(grid);
   grid.querySelectorAll(".addDay").forEach(el =>
     el.onclick = () => openModal(null, el.dataset.date));
+  grid.querySelectorAll(".more").forEach(el =>
+    el.onclick = () => { el.parentElement.classList.add("open"); el.remove(); });
 }
 
 function openModal(id, presetDate) {
