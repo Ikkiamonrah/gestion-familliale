@@ -364,10 +364,12 @@
     <label>Données</label>
     <button class="btn sec" id="expJsonBtn" style="width:100%;margin-bottom:8px">⬇ Exporter (JSON)</button>
     <button class="btn sec" id="expCsvBtn" style="width:100%;margin-bottom:8px">⬇ Exporter (CSV)</button>
+    <button class="btn sec" id="expIcsBtn" style="width:100%;margin-bottom:8px">📅 Ajouter à mon calendrier (.ics)</button>
     <button class="btn" id="impBtn" style="width:100%;margin-bottom:0">⬆ Importer (JSON)</button>
     <p style="font-size:12.5px;color:var(--muted);margin:10px 0 16px;line-height:1.6">
       L'export JSON contient l'intégralité du planning (membres, événements, récurrences).
       L'import remplace le planning actuel après confirmation.
+      Le fichier .ics s'importe dans Google Agenda, Outlook ou le calendrier iPhone (réglages, calendriers, importer).
     </p>
     <label>Synchronisation GitHub</label>
     <input id="ghOwner" placeholder="Propriétaire (ex : Ikkiamonrah)" />
@@ -400,7 +402,7 @@ const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"
 const JOURS_C = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const KEY = "planning-famille-v2";
-const APPV = "1.0.13";
+const APPV = "1.0.14";
 const uid = () => Math.random().toString(36).slice(2,10);
 const iso = d => { const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
 const lundi = base => { const d=new Date(base); const j=(d.getDay()+6)%7; d.setDate(d.getDate()-j); return d; };
@@ -820,6 +822,78 @@ $("expCsvBtn").onclick = () => {
   const csv = "\uFEFF" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(";")).join("\r\n");
   download("planning-famille-" + iso(new Date()) + ".csv", csv, "text/csv");
   toast("Export CSV téléchargé");
+};
+// Export ICS (calendriers Google, Outlook, iPhone)
+function icsEscape(s) {
+  return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;")
+    .replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+function icsFold(line) {
+  if (line.length <= 74) return line;
+  const parts = [];
+  let rest = line;
+  parts.push(rest.slice(0, 74));
+  rest = rest.slice(74);
+  while (rest.length) {
+    const cut = rest.slice(0, 73);
+    // éviter de couper une paire de substitution
+    parts.push(" " + cut);
+    rest = rest.slice(73);
+  }
+  return parts.join("\r\n");
+}
+function icsStampUTC(d) {
+  const p = n => String(n).padStart(2, "0");
+  return d.getUTCFullYear() + p(d.getUTCMonth()+1) + p(d.getUTCDate()) + "T"
+    + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + "Z";
+}
+function icsDateLocal(dateStr) {
+  return dateStr.replace(/-/g, "");
+}
+function icsDateTimeLocal(dateStr, heureStr) {
+  return dateStr.replace(/-/g, "") + "T" + (heureStr || "00:00").replace(":", "") + "00";
+}
+function buildIcs() {
+  const L = [];
+  const now = icsStampUTC(new Date());
+  L.push("BEGIN:VCALENDAR");
+  L.push("PRODID:-//Planning Famille//FR");
+  L.push("VERSION:2.0");
+  L.push("CALSCALE:GREGORIAN");
+  L.push("METHOD:PUBLISH");
+  L.push("X-WR-CALNAME:Planning Famille");
+  L.push("X-WR-CALDESC:Planning familial partagé");
+  state.events.forEach(ev => {
+    L.push("BEGIN:VEVENT");
+    L.push("UID:" + ev.id + "@planning-famille");
+    L.push("DTSTAMP:" + now);
+    if (ev.heure) {
+      const h = parseInt(ev.heure.slice(0, 2), 10), mn = parseInt(ev.heure.slice(3, 5) || "0", 10);
+      const mh = (h + 1) % 24;
+      const endH = (mh < 10 ? "0" : "") + mh;
+      L.push("DTSTART:" + icsDateTimeLocal(ev.date, ev.heure));
+      L.push("DTEND:" + icsDateTimeLocal(ev.date, endH + ":" + (mn < 10 ? "0" : "") + mn));
+    } else {
+      const d = new Date(ev.date + "T00:00"); d.setDate(d.getDate() + 1);
+      L.push("DTSTART;VALUE=DATE:" + icsDateLocal(ev.date));
+      L.push("DTEND;VALUE=DATE:" + icsDateLocal(iso(d)));
+    }
+    L.push("SUMMARY:" + icsEscape(ev.titre + " · " + nomM(ev.membreId)));
+    if (ev.lieu) L.push("LOCATION:" + icsEscape(ev.lieu));
+    const desc = ["Catégorie : " + ev.categorie, "Membre : " + nomM(ev.membreId)]
+      .concat(ev.notes ? [ev.notes] : []);
+    L.push("DESCRIPTION:" + icsEscape(desc.join("\n")));
+    if (ev.rec === "hebdo") L.push("RRULE:FREQ=WEEKLY");
+    else if (ev.rec === "2sem") L.push("RRULE:FREQ=WEEKLY;INTERVAL=2");
+    else if (ev.rec === "mensuel") L.push("RRULE:FREQ=MONTHLY;BYMONTHDAY=" + parseInt(ev.date.slice(8, 10), 10));
+    L.push("END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  return L.map(icsFold).join("\r\n") + "\r\n";
+}
+$("expIcsBtn").onclick = () => {
+  download("planning-famille.ics", buildIcs(), "text/calendar;charset=utf-8");
+  toast("Fichier calendrier .ics téléchargé");
 };
 $("impBtn").onclick = () => $("fileInput").click();
 $("fileInput").onchange = e => {
