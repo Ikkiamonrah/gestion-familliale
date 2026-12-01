@@ -175,6 +175,11 @@
     .statline div { font-size:12.5px; }
     .wkbody { min-height:104px; }
   }
+  /* Tablette en paysage (hors mode compact) : tuiles plus hautes */
+  @media(orientation:landscape) and (min-height:521px) and (min-width:640px) {
+    .wkbody { min-height:170px; }
+    .wkcol { min-width:132px; }
+  }
   @media(min-width:1024px) {
     .wrap { max-width:1160px; }
     .ev { font-size:13.5px; }
@@ -200,11 +205,16 @@
     .statline { display:none; }
     .navrow { margin-bottom:8px; }
     .chips { margin-bottom:8px; }
-    .weekgrid { display:flex; overflow-x:auto; gap:8px; padding-bottom:4px; scrollbar-width:thin; }
-    .wkcol { flex:0 0 auto; min-width:170px; }
-    .wkbody { min-height:40px; padding:6px; gap:5px; }
-    .wkempty { min-height:34px; }
-    .wkhead { padding:6px 9px; }
+    .weekgrid { display:flex; overflow-x:auto; gap:10px; padding-bottom:6px; scrollbar-width:thin; }
+    .wkcol { flex:0 0 auto; min-width:230px; }
+    .wkbody { min-height:70px; padding:9px; gap:6px; }
+    .wkempty { min-height:48px; }
+    .wkhead { padding:8px 11px; }
+    .wkhead .dn { font-size:14px; }
+    .wkhead .dd { font-size:11.5px; }
+    .ev { font-size:13.5px; padding:9px 11px; }
+    .ev .et { font-size:14px; }
+    .ev .em { font-size:12px; }
     #mhead { display:none; }
     .mday { min-height:52px; padding:5px; }
     .monthgrid { gap:4px; }
@@ -374,7 +384,7 @@ const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"
 const JOURS_C = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const KEY = "planning-famille-v2";
-const APPV = "1.0.11";
+const APPV = "1.0.12";
 const uid = () => Math.random().toString(36).slice(2,10);
 const iso = d => { const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
 const lundi = base => { const d=new Date(base); const j=(d.getDay()+6)%7; d.setDate(d.getDate()-j); return d; };
