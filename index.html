@@ -117,6 +117,13 @@
     background:none; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
   .tchk.on { background:var(--accent); border-color:var(--accent); color:#fff; }
   .tchk svg { width:12px; height:12px; }
+  .dsec { font-size:12px; text-transform:uppercase; letter-spacing:.7px; color:var(--muted); margin:18px 0 8px; font-weight:700; }
+  .dsec:first-child { margin-top:0; }
+  .task.rem { cursor:pointer; }
+  .task.rem .t { font-weight:550; white-space:pre-wrap; }
+  #dayView .wkempty { display:flex; width:100%; margin:2px 0 4px; }
+  .mday .dn { cursor:pointer; }
+  @media (max-width:480px) { nav button { font-size:9.5px; } nav button svg { width:17px; height:17px; } }
   /* Vue mois */
   .monthgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
   #mgrid { grid-auto-rows:1fr; align-items:stretch; }
@@ -270,6 +277,11 @@
     <div class="monthgrid" id="mhead"></div>
     <div class="monthgrid" id="mgrid" style="row-gap:6px"></div>
   </div>
+  <div id="dayView" style="display:none"></div>
+  <div id="remarksView" style="display:none">
+    <div id="remarksList"></div>
+    <button class="btn sec" id="addRemarkBtn" style="width:100%;margin-top:4px">+ Ajouter une remarque</button>
+  </div>
   <div id="tasksView" style="display:none">
     <div id="tasksList"></div>
     <button class="btn sec" id="addTaskBtn" style="width:100%;margin-top:4px">+ Ajouter une tâche</button>
@@ -283,8 +295,12 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3M7 17h3M13 13h4"/></svg>Semaine</button>
   <button data-v="mois" id="tabMois">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2M15 17h2"/></svg>Mois</button>
+  <button data-v="jour" id="tabJour">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 11l.01 5M9.5 13.5l5 .01"/></svg>Jour</button>
   <button data-v="taches" id="tabTaches">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7l2.5 2.5L11 5"/><path d="M4 17l2.5 2.5L11 15"/><path d="M13 8h8M13 12h8M13 16h5"/></svg>Tâches</button>
+  <button data-v="remarques" id="tabRemarques">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H9l-5 4z"/><path d="M8 7.5h8M8 11h5"/></svg>Remarques</button>
   <button data-v="ajout" id="tabAjout">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Ajouter</button>
 </nav>
@@ -348,6 +364,23 @@
     </div>
   </div>
 </div>
+<div class="modal" id="remarkModal">
+  <div class="sheet">
+    <h3 id="remarkTitle">Nouvelle remarque</h3>
+    <label>Remarque</label>
+    <textarea id="rTexte" rows="3" placeholder="Ex : Penser au goûter, signature du carnet"></textarea>
+    <div class="row2">
+      <div><label>Date</label><input type="date" id="rDate" /></div>
+      <div><label>Membre concerné</label><select id="rMembre"></select></div>
+    </div>
+    <div class="actions">
+      <button class="del" id="rDelBtn" style="display:none">Supprimer</button>
+      <div class="spacer"></div>
+      <button class="btn sec sm" id="rCancelBtn">Annuler</button>
+      <button class="btn" id="rSaveBtn">Enregistrer</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <div class="modal" id="themeSheet">
@@ -369,7 +402,7 @@
     <button class="btn sec" id="expIcsBtn" style="width:100%;margin-bottom:8px">📅 Ajouter à mon calendrier (.ics)</button>
     <button class="btn" id="impBtn" style="width:100%;margin-bottom:0">⬆ Importer (JSON)</button>
     <p style="font-size:12.5px;color:var(--muted);margin:10px 0 16px;line-height:1.6">
-      L'export JSON contient l'intégralité du planning (membres, événements, récurrences).
+      L'export JSON contient l'intégralité du planning (membres, événements, récurrences, tâches et remarques).
       L'import remplace le planning actuel après confirmation.
       Le fichier .ics s'importe dans Google Agenda, Outlook ou le calendrier iPhone (réglages, calendriers, importer).
     </p>
@@ -404,7 +437,7 @@ const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"
 const JOURS_C = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const KEY = "planning-famille-v2";
-const APPV = "1.0.15";
+const APPV = "1.0.16";
 const uid = () => Math.random().toString(36).slice(2,10);
 const iso = d => { const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
 const lundi = base => { const d=new Date(base); const j=(d.getDay()+6)%7; d.setDate(d.getDate()-j); return d; };
@@ -423,6 +456,7 @@ try {
   }
 } catch(e){}
 if (!Array.isArray(state.tasks)) state.tasks = [];
+if (!Array.isArray(state.remarks)) state.remarks = [];
 state.events.forEach(ev => {
   if (!Array.isArray(ev.membres)) ev.membres = ev.membreId ? [ev.membreId] : [];
   delete ev.membreId;
@@ -438,12 +472,14 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } c
 
 let semaine = lundi(new Date());
 let moisRef = new Date();
+let jourRef = new Date();
 let vue = "semaine";
 let filtre = "tous";
 let editId = null;
 
 const $ = id => document.getElementById(id);
 const nomM = id => (state.membres.find(m=>m.id===id)||{}).nom || "?";
+const fdate = s => s ? s.split("-").reverse().join("/") : "";
 const html = document.documentElement;
 const mqLight = window.matchMedia("(prefers-color-scheme: light)");
 function themePref() {
@@ -496,6 +532,7 @@ function renderMembresList() {
       if (!confirm("Supprimer " + m.nom + (nb ? " et ses " + nb + " événements" : "") + " ?")) return;
       state.membres = state.membres.filter(x => x.id !== m.id);
       state.events = state.events.filter(e => !(e.membres||[]).includes(m.id));
+      state.remarks = state.remarks.filter(r => r.membreId !== m.id);
       save(); renderMembresList(); render();
     };
     row.appendChild(dot); row.appendChild(inp); row.appendChild(del);
@@ -578,9 +615,12 @@ function render() {
   // Stats + libellé période
   const isWeek = vue === "semaine";
   const isTasks = vue === "taches";
-  const from = isWeek ? semaine : new Date(moisRef.getFullYear(), moisRef.getMonth(), 1);
-  const to = isWeek ? addDays(semaine, 6) : new Date(moisRef.getFullYear(), moisRef.getMonth()+1, 0);
-  const map = isTasks ? {} : eventsParJour(from, to);
+  const isDay = vue === "jour";
+  const isRems = vue === "remarques";
+  const isCal = isWeek || vue === "mois" || isDay;
+  const from = isWeek ? semaine : isDay ? jourRef : new Date(moisRef.getFullYear(), moisRef.getMonth(), 1);
+  const to = isWeek ? addDays(semaine, 6) : isDay ? jourRef : new Date(moisRef.getFullYear(), moisRef.getMonth()+1, 0);
+  const map = isCal ? eventsParJour(from, to) : {};
   const nbPeriode = Object.values(map).reduce((n,l)=>n+l.length, 0);
   const tOpen = state.tasks.filter(t=>!t.fait).length;
   if (isTasks) {
@@ -589,6 +629,23 @@ function render() {
       "<div><b>"+(state.tasks.length-tOpen)+"</b> terminées</div>" +
       "<div><b>"+state.membres.length+"</b> membres</div>";
     $("periodLbl").textContent = "Tâches";
+  } else if (isDay) {
+    const ds = iso(jourRef);
+    const tDay = state.tasks.filter(t => !t.fait && t.echeance === ds).length;
+    const rDay = state.remarks.filter(r => r.date === ds).length;
+    $("stats").innerHTML =
+      "<div><b>"+((map[ds]||[]).length)+"</b> événements</div>" +
+      "<div><b>"+tDay+"</b> tâches</div>" +
+      "<div><b>"+rDay+"</b> remarques</div>";
+    const num = jourRef.getDate() === 1 ? "1er" : jourRef.getDate();
+    $("periodLbl").textContent = JOURS[jourRef.getDay()] + " " + num + " " + MOIS[jourRef.getMonth()] + " " + jourRef.getFullYear();
+  } else if (isRems) {
+    const rFut = state.remarks.filter(r => !r.date || r.date >= today).length;
+    $("stats").innerHTML =
+      "<div><b>"+state.remarks.length+"</b> remarques</div>" +
+      "<div><b>"+rFut+"</b> à venir</div>" +
+      "<div><b>"+state.membres.length+"</b> membres</div>";
+    $("periodLbl").textContent = "Remarques";
   } else {
     $("stats").innerHTML =
       "<div><b>"+state.events.length+"</b> événements</div>" +
@@ -624,19 +681,129 @@ function render() {
   ch.appendChild(addChip);
   // Vues
   $("weekView").style.display = isWeek ? "" : "none";
-  $("monthView").style.display = (!isWeek && !isTasks) ? "" : "none";
+  $("monthView").style.display = (vue === "mois") ? "" : "none";
   $("tasksView").style.display = isTasks ? "" : "none";
-  document.querySelector(".navrow").style.display = isTasks ? "none" : "";
+  $("dayView").style.display = isDay ? "" : "none";
+  $("remarksView").style.display = isRems ? "" : "none";
+  document.querySelector(".navrow").style.display = (isTasks || isRems) ? "none" : "";
   $("tabSemaine").classList.toggle("act", isWeek);
-  $("tabMois").classList.toggle("act", !isWeek && !isTasks);
+  $("tabMois").classList.toggle("act", vue === "mois");
+  $("tabJour").classList.toggle("act", isDay);
   $("tabTaches").classList.toggle("act", isTasks);
+  $("tabRemarques").classList.toggle("act", isRems);
   $("prevBtn").textContent = "←";
   $("nextBtn").textContent = "→";
-  if (isTasks) renderTasks(); else if (isWeek) renderWeek(map, today); else renderMonth(map, today);
+  if (isTasks) renderTasks();
+  else if (isRems) renderRemarks();
+  else if (isDay) renderJour(map, today);
+  else if (isWeek) renderWeek(map, today);
+  else renderMonth(map, today);
 }
 
 // ---------- Tâches ----------
 const PRIO_RANK = { haute: 0, normale: 1, basse: 2 };
+function taskCardHTML(t) {
+  const late = !t.fait && t.echeance && t.echeance < iso(new Date());
+  return '<button class="tchk'+(t.fait?' on':'')+'" data-c="'+t.id+'">'
+    + (t.fait ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>' : '') + '</button>'
+    + '<div class="body" data-e="'+t.id+'"><div class="t">'+esc(t.titre)+'</div>'
+    + '<div class="m"><span class="dot" style="background:'+coulM(t.membreId)+'"></span>'+esc(nomM(t.membreId))
+    + (t.echeance ? '<span class="'+(late?'late':'')+'">· échéance '+fdate(t.echeance)+(late?" (en retard)":"")+'</span>' : '')
+    + '<span class="prio '+(t.prio||"normale")+'">'+(t.prio||"normale")+'</span></div></div>';
+}
+function bindTaskCards(root) {
+  root.querySelectorAll(".tchk").forEach(b => b.onclick = () => {
+    const t = state.tasks.find(x => x.id === b.dataset.c);
+    if (!t) return;
+    t.fait = !t.fait;
+    save(); render();
+  });
+  root.querySelectorAll(".body").forEach(el => el.onclick = () => openTaskModal(el.dataset.e));
+}
+
+// ---------- Remarques ----------
+function remCard(r) {
+  const m = r.membreId ? state.membres.find(x => x.id === r.membreId) : null;
+  const who = !r.membreId ? "Tous" : esc(m ? m.nom : "?");
+  const col = (r.membreId && m) ? m.couleur : "var(--muted2)";
+  return '<div class="task rem" data-r="'+r.id+'"><div class="body"><div class="t">'+esc(r.texte)+'</div>'
+    + '<div class="m"><span class="dot" style="background:'+col+'"></span>'+who+' · '+fdate(r.date)+'</div></div></div>';
+}
+function renderRemarks() {
+  const list = $("remarksList"); list.innerHTML = "";
+  const rems = state.remarks
+    .filter(r => filtre === "tous" || !r.membreId || r.membreId === filtre)
+    .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  if (!rems.length) {
+    list.innerHTML = '<p class="empty" style="text-align:center;padding:32px 12px">Aucune remarque pour le moment</p>';
+    return;
+  }
+  rems.forEach(r => list.insertAdjacentHTML("beforeend", remCard(r)));
+  list.querySelectorAll(".rem").forEach(el => el.onclick = () => openRemarkModal(el.dataset.r));
+}
+let editRemId = null;
+function openRemarkModal(id, presetDate) {
+  editRemId = id || null;
+  $("remarkTitle").textContent = id ? "Modifier la remarque" : "Nouvelle remarque";
+  $("rDelBtn").style.display = id ? "" : "none";
+  const sel = $("rMembre"); sel.innerHTML = "";
+  const optT = document.createElement("option"); optT.value = ""; optT.textContent = "Tous"; sel.appendChild(optT);
+  state.membres.forEach(m => { const o = document.createElement("option"); o.value = m.id; o.textContent = m.nom; sel.appendChild(o); });
+  const r = id ? state.remarks.find(x => x.id === id) : null;
+  $("rTexte").value = r ? (r.texte || "") : "";
+  $("rDate").value = r ? (r.date || "") : (presetDate || iso(new Date()));
+  sel.value = r ? (r.membreId || "") : "";
+  $("remarkModal").classList.add("open");
+}
+$("addRemarkBtn").onclick = () => openRemarkModal(null);
+$("rCancelBtn").onclick = () => $("remarkModal").classList.remove("open");
+$("remarkModal").onclick = e => { if (e.target === $("remarkModal")) $("remarkModal").classList.remove("open"); };
+$("rDelBtn").onclick = () => {
+  if (!confirm("Supprimer cette remarque ?")) return;
+  state.remarks = state.remarks.filter(r => r.id !== editRemId);
+  save(); $("remarkModal").classList.remove("open"); render();
+};
+$("rSaveBtn").onclick = () => {
+  const texte = $("rTexte").value.trim();
+  if (!texte) { $("rTexte").focus(); return; }
+  const data = { texte, date: $("rDate").value || iso(new Date()), membreId: $("rMembre").value };
+  if (editRemId) state.remarks = state.remarks.map(r => r.id === editRemId ? Object.assign({}, r, data) : r);
+  else state.remarks.push(Object.assign({ id: uid() }, data));
+  save(); $("remarkModal").classList.remove("open"); render(); toast("Remarque enregistrée");
+};
+
+// ---------- Vue jour ----------
+function renderJour(map, today) {
+  const ds = iso(jourRef);
+  const fTask = t => filtre === "tous" || t.membreId === filtre;
+  const evs = map[ds] || [];
+  const undone = state.tasks.filter(t => !t.fait && t.echeance === ds && fTask(t))
+    .sort((a, b) => ((PRIO_RANK[a.prio||"normale"]) - (PRIO_RANK[b.prio||"normale"])) || a.titre.localeCompare(b.titre));
+  const lates = (ds === today) ? state.tasks.filter(t => !t.fait && t.echeance && t.echeance < today && fTask(t))
+    .sort((a, b) => (a.echeance || "").localeCompare(b.echeance || "")) : [];
+  const done = state.tasks.filter(t => t.fait && t.echeance === ds && fTask(t));
+  const rems = state.remarks.filter(r => r.date === ds && (filtre === "tous" || !r.membreId || r.membreId === filtre));
+  let h = '<h3 class="dsec">Événements</h3>';
+  h += evs.length ? evs.map(o => evCard(o, false)).join("") : '<p class="empty">Aucun événement ce jour-là</p>';
+  h += '<button class="wkempty" data-act="ev">+ Ajouter un événement</button>';
+  h += '<h3 class="dsec">Tâches à réaliser</h3>';
+  const dayTasks = lates.concat(undone);
+  h += dayTasks.length ? dayTasks.map(t => '<div class="task">'+taskCardHTML(t)+'</div>').join("") : '<p class="empty">Aucune tâche prévue ce jour-là</p>';
+  h += done.length ? done.map(t => '<div class="task done">'+taskCardHTML(t)+'</div>').join("") : "";
+  h += '<button class="wkempty" data-act="task">+ Ajouter une tâche</button>';
+  h += '<h3 class="dsec">Remarques</h3>';
+  h += rems.length ? rems.map(r => remCard(r)).join("") : '<p class="empty">Aucune remarque ce jour-là</p>';
+  h += '<button class="wkempty" data-act="rem">+ Ajouter une remarque</button>';
+  const v = $("dayView");
+  v.innerHTML = h;
+  bindCards(v);
+  bindTaskCards(v);
+  v.querySelectorAll(".rem").forEach(el => el.onclick = () => openRemarkModal(el.dataset.r));
+  v.querySelectorAll('[data-act="ev"]').forEach(b => b.onclick = () => openModal(null, ds));
+  v.querySelectorAll('[data-act="task"]').forEach(b => b.onclick = () => openTaskModal(null, ds));
+  v.querySelectorAll('[data-act="rem"]').forEach(b => b.onclick = () => openRemarkModal(null, ds));
+}
+
 function renderTasks() {
   const list = $("tasksList");
   list.innerHTML = "";
@@ -650,31 +817,17 @@ function renderTasks() {
     list.innerHTML = '<p class="empty" style="text-align:center;padding:32px 12px">Aucune tâche pour le moment</p>';
     return;
   }
-  const today = iso(new Date());
   tasks.forEach(t => {
     const card = document.createElement("div");
     card.className = "task" + (t.fait ? " done" : "");
-    const late = !t.fait && t.echeance && t.echeance < today;
-    card.innerHTML =
-      '<button class="tchk'+(t.fait?' on':'')+'" data-c="'+t.id+'">'
-      + (t.fait ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>' : '') + '</button>'
-      + '<div class="body" data-e="'+t.id+'"><div class="t">'+esc(t.titre)+'</div>'
-      + '<div class="m"><span class="dot" style="background:'+coulM(t.membreId)+'"></span>'+esc(nomM(t.membreId))
-      + (t.echeance ? '<span class="'+(late?'late':'')+'">· échéance '+t.echeance.split("-").reverse().join("/")+(late?" (en retard)":"")+'</span>' : '')
-      + '<span class="prio '+(t.prio||"normale")+'">'+(t.prio||"normale")+'</span></div></div>';
+    card.innerHTML = taskCardHTML(t);
     list.appendChild(card);
   });
-  list.querySelectorAll(".tchk").forEach(b => b.onclick = () => {
-    const t = state.tasks.find(x => x.id === b.dataset.c);
-    if (!t) return;
-    t.fait = !t.fait;
-    save(); renderTasks(); render();
-  });
-  list.querySelectorAll(".body").forEach(el => el.onclick = () => openTaskModal(el.dataset.e));
+  bindTaskCards(list);
 }
 
 let editTaskId = null;
-function openTaskModal(id) {
+function openTaskModal(id, presetEch) {
   editTaskId = id || null;
   $("taskTitle").textContent = id ? "Modifier la tâche" : "Nouvelle tâche";
   $("tDelBtn").style.display = id ? "" : "none";
@@ -683,7 +836,7 @@ function openTaskModal(id) {
   const t = id ? state.tasks.find(x => x.id === id) : null;
   $("tTitre").value = t ? t.titre : "";
   $("tPrio").value = t ? (t.prio || "normale") : "normale";
-  $("tEch").value = t ? (t.echeance || "") : "";
+  $("tEch").value = t ? (t.echeance || "") : (presetEch || "");
   $("tNotes").value = t ? (t.notes || "") : "";
   if (t) sel.value = t.membreId;
   $("taskModal").classList.add("open");
@@ -743,7 +896,7 @@ function renderMonth(map, today) {
     const cell = document.createElement("div");
     cell.className = "mday" + (inMonth ? "" : " off") + (ds===today ? " today" : "");
     const list = map[ds] || [];
-    let inner = '<div class="dn"><span class="n">'+d.getDate()+'</span>'
+    let inner = '<div class="dn" data-jd="'+ds+'"><span class="n">'+d.getDate()+'</span>'
       + (i < 7 ? '<span class="w2">'+JOURS_C[i]+'</span>' : "") + "</div>";
     list.forEach(o => { inner += evCard(o, true); });
     if (list.length > 3) inner += '<button class="more" data-more="1">+'+(list.length-3)+" autres</button>";
@@ -756,6 +909,8 @@ function renderMonth(map, today) {
     el.onclick = () => openModal(null, el.dataset.date));
   grid.querySelectorAll(".more").forEach(el =>
     el.onclick = () => { el.parentElement.classList.add("open"); el.remove(); });
+  grid.querySelectorAll(".dn[data-jd]").forEach(el =>
+    el.onclick = () => { jourRef = new Date(el.dataset.jd + "T12:00"); vue = "jour"; render(); });
 }
 
 function fillMembreChips(selected) {
@@ -793,10 +948,16 @@ function openModal(id, presetDate) {
   $("modal").classList.add("open");
 }
 
-$("tabAjout").onclick = () => { if (vue === "taches") openTaskModal(null); else openModal(null); };
+$("tabAjout").onclick = () => {
+  if (vue === "taches") openTaskModal(null);
+  else if (vue === "remarques") openRemarkModal(null);
+  else openModal(null, vue === "jour" ? iso(jourRef) : null);
+};
 $("tabSemaine").onclick = () => { vue = "semaine"; render(); };
 $("tabMois").onclick = () => { vue = "mois"; render(); };
+$("tabJour").onclick = () => { vue = "jour"; render(); };
 $("tabTaches").onclick = () => { vue = "taches"; render(); };
+$("tabRemarques").onclick = () => { vue = "remarques"; render(); };
 $("cancelBtn").onclick = () => $("modal").classList.remove("open");
 $("modal").onclick = e => { if (e.target === $("modal")) $("modal").classList.remove("open"); };
 $("delBtn").onclick = () => {
@@ -818,15 +979,17 @@ $("saveBtn").onclick = () => {
 };
 $("prevBtn").onclick = () => {
   if (vue === "semaine") semaine = addWeeks(semaine,-1);
+  else if (vue === "jour") jourRef = addDays(jourRef,-1);
   else moisRef = new Date(moisRef.getFullYear(), moisRef.getMonth()-1, 1);
   render();
 };
 $("nextBtn").onclick = () => {
   if (vue === "semaine") semaine = addWeeks(semaine,1);
+  else if (vue === "jour") jourRef = addDays(jourRef,1);
   else moisRef = new Date(moisRef.getFullYear(), moisRef.getMonth()+1, 1);
   render();
 };
-$("todayBtn").onclick = () => { semaine = lundi(new Date()); moisRef = new Date(); render(); };
+$("todayBtn").onclick = () => { semaine = lundi(new Date()); moisRef = new Date(); jourRef = new Date(); render(); };
 
 // Données
 function download(name, text, mime) {
@@ -837,7 +1000,7 @@ function download(name, text, mime) {
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 $("expJsonBtn").onclick = () => {
-  download("planning-famille-" + iso(new Date()) + ".json", JSON.stringify({ app: "Planning Famille", version: APPV, date: iso(new Date()), membres: state.membres, events: state.events, tasks: state.tasks }, null, 2), "application/json");
+  download("planning-famille-" + iso(new Date()) + ".json", JSON.stringify({ app: "Planning Famille", version: APPV, date: iso(new Date()), membres: state.membres, events: state.events, tasks: state.tasks, remarks: state.remarks }, null, 2), "application/json");
   toast("Export JSON téléchargé");
 };
 $("expCsvBtn").onclick = () => {
@@ -936,7 +1099,8 @@ $("fileInput").onchange = e => {
         membres: Array.isArray(v.membres) ? v.membres : (v.membreId ? [v.membreId] : []), categorie: v.categorie || "Autre", rec: v.rec || "none", lieu: v.lieu||"", notes: v.notes||"" }));
       state.tasks = (Array.isArray(data.tasks) ? data.tasks : []).map(v => ({ id: v.id || uid(), titre: v.titre,
         membreId: v.membreId, prio: v.prio || "normale", echeance: v.echeance || "", notes: v.notes || "", fait: !!v.fait }));
-      save(); render(); toast("Import réussi : " + state.events.length + " événements, " + state.tasks.length + " tâches");
+      state.remarks = (Array.isArray(data.remarks) ? data.remarks : []).map(v => ({ id: v.id || uid(), texte: v.texte || "", date: v.date || "", membreId: v.membreId || "" }));
+      save(); render(); toast("Import réussi : " + state.events.length + " événements, " + state.tasks.length + " tâches, " + state.remarks.length + " remarques");
     } catch (err) { toast("Fichier JSON invalide"); }
     e.target.value = "";
   };
@@ -980,6 +1144,7 @@ function applyRemote(data, c, sha) {
     membres: Array.isArray(v.membres) ? v.membres : (v.membreId ? [v.membreId] : []), categorie: v.categorie || "Autre", rec: v.rec || "none", lieu: v.lieu || "", notes: v.notes || "" }));
   state.tasks = (Array.isArray(data.tasks) ? data.tasks : []).map(v => ({ id: v.id || uid(), titre: v.titre,
     membreId: v.membreId, prio: v.prio || "normale", echeance: v.echeance || "", notes: v.notes || "", fait: !!v.fait }));
+  state.remarks = (Array.isArray(data.remarks) ? data.remarks : []).map(v => ({ id: v.id || uid(), texte: v.texte || "", date: v.date || "", membreId: v.membreId || "" }));
   save(); render();
   if ($("themeSheet").classList.contains("open")) renderMembresList();
   ghSaveCfg(Object.assign(ghCfg(), { lastSha: sha }));
@@ -996,47 +1161,4 @@ async function ghPush() {
     else if (head.status !== 404) throw new Error("lecture du dépôt : " + head.status);
     const body = { message: "Planning Famille " + iso(new Date()) + " · version " + APPV,
       branch: c.branch, content: b64e(JSON.stringify({ app: "Planning Famille", version: APPV, date: iso(new Date()),
-        membres: state.membres, events: state.events, tasks: state.tasks }, null, 2)) };
-    if (sha) body.sha = sha;
-    const put = await fetch(ghApiUrl(c), { method: "PUT",
-      headers: { Authorization: "Bearer " + c.token, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
-      body: JSON.stringify(body) });
-    if (!put.ok) throw new Error("envoi : " + put.status);
-    const out = await put.json();
-    ghSaveCfg(Object.assign(c, { lastSha: out.content.sha }));
-    ghStatus("Planning envoyé ✓");
-    toast("Planning envoyé vers GitHub");
-  } catch (e) { ghStatus("Échec : " + e.message); }
-}
-async function ghPull(auto) {
-  const c = ghCfg();
-  if (!c.owner || !c.repo || !c.token) { if (!auto) ghStatus("Renseignez propriétaire, dépôt et jeton."); return; }
-  if (!auto) ghStatus("Récupération en cours…");
-  try {
-    const res = await fetch(ghApiUrl(c) + "?ref=" + (c.branch || "main"), {
-      headers: { Authorization: "Bearer " + c.token, Accept: "application/vnd.github+json" } });
-    if (!res.ok) throw new Error(res.status === 404 ? "fichier introuvable dans le dépôt" : "accès : " + res.status);
-    const j = await res.json();
-    if (auto && j.sha === (c.lastSha || null)) return;
-    const data = JSON.parse(b64d(j.content));
-    const apply = () => applyRemote(data, c, j.sha);
-    if (auto) { apply(); toast("Planning synchronisé depuis GitHub"); }
-    else if (confirm("Remplacer le planning local par la version GitHub (" + (data.events||[]).length + " événements) ?")) {
-      apply(); ghStatus("Planning récupéré ✓");
-    }
-  } catch (e) { if (!auto) ghStatus("Échec : " + e.message); else console.warn("Sync:", e.message); }
-}
-$("ghPushBtn").onclick = ghPush;
-$("ghPullBtn").onclick = () => ghPull(false);
-if (ghCfg().autopull && ghCfg().token) ghPull(true);
-
-$("footer").textContent = "Planning Famille · version " + APPV;
-render();
-
-// Service worker (PWA)
-if ("serviceWorker" in navigator && location.protocol === "https:") {
-  navigator.serviceWorker.register("sw.js").catch(()=>{});
-}
-</script>
-</body>
-</html>
+        membres: state.membres, events: state.events, tasks: state.tasks, remarks: state.remarks }, null, 2)) };
