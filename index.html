@@ -97,6 +97,8 @@
     background:rgba(139,92,246,.15); border-radius:5px; padding:1px 6px; }
   .ev .rec { font-size:10px; color:var(--def1); }
   .empty { font-size:12px; color:var(--muted); font-style:italic; }
+  .mchips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  .mchips .chip { padding:8px 14px; font-size:13px; }
   /* Tâches */
   .task { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px;
     margin-bottom:10px; display:flex; align-items:center; gap:12px; }
@@ -297,17 +299,17 @@
       <div><label>Date de début</label><input type="date" id="fDate" /></div>
       <div><label>Heure</label><input type="time" id="fHeure" /></div>
     </div>
+    <label>Membres</label>
+    <div id="fMembresChips" class="mchips"></div>
     <div class="row2">
-      <div><label>Membre</label><select id="fMembre"></select></div>
       <div><label>Catégorie</label><select id="fCat"></select></div>
+      <div><label>Récurrence</label><select id="fRec">
+        <option value="none">Une seule fois</option>
+        <option value="hebdo">Chaque semaine</option>
+        <option value="2sem">Toutes les 2 semaines</option>
+        <option value="mensuel">Chaque mois</option>
+      </select></div>
     </div>
-    <label>Récurrence</label>
-    <select id="fRec">
-      <option value="none">Une seule fois</option>
-      <option value="hebdo">Chaque semaine</option>
-      <option value="2sem">Toutes les 2 semaines</option>
-      <option value="mensuel">Chaque mois</option>
-    </select>
     <label>Lieu (optionnel)</label>
     <input id="fLieu" placeholder="Ex : École, Cabinet médical" />
     <label>Notes (optionnel)</label>
@@ -402,7 +404,7 @@ const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"
 const JOURS_C = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const KEY = "planning-famille-v2";
-const APPV = "1.0.14";
+const APPV = "1.0.15";
 const uid = () => Math.random().toString(36).slice(2,10);
 const iso = d => { const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
 const lundi = base => { const d=new Date(base); const j=(d.getDay()+6)%7; d.setDate(d.getDate()-j); return d; };
@@ -421,6 +423,10 @@ try {
   }
 } catch(e){}
 if (!Array.isArray(state.tasks)) state.tasks = [];
+state.events.forEach(ev => {
+  if (!Array.isArray(ev.membres)) ev.membres = ev.membreId ? [ev.membreId] : [];
+  delete ev.membreId;
+});
 if (!state.membres.length) {
   state.membres = [
     { id:"m1", nom:"Papa", couleur:COLORS[0] },
@@ -486,10 +492,10 @@ function renderMembresList() {
     del.title = "Supprimer le membre";
     del.style.cssText = "background:none;border:none;color:var(--del);font-size:18px;cursor:pointer;padding:4px 6px;font-family:inherit";
     del.onclick = () => {
-      const nb = state.events.filter(e => e.membreId === m.id).length;
+      const nb = state.events.filter(e => (e.membres||[]).includes(m.id)).length;
       if (!confirm("Supprimer " + m.nom + (nb ? " et ses " + nb + " événements" : "") + " ?")) return;
       state.membres = state.membres.filter(x => x.id !== m.id);
-      state.events = state.events.filter(e => e.membreId !== m.id);
+      state.events = state.events.filter(e => !(e.membres||[]).includes(m.id));
       save(); renderMembresList(); render();
     };
     row.appendChild(dot); row.appendChild(inp); row.appendChild(del);
@@ -541,7 +547,7 @@ function occurrences(ev, from, to) {
 function eventsParJour(from, to) {
   const map = {};
   state.events.forEach(ev => {
-    if (filtre !== "tous" && ev.membreId !== filtre) return;
+    if (filtre !== "tous" && !(ev.membres || []).includes(filtre)) return;
     occurrences(ev, from, to).forEach(date => { (map[date] = map[date] || []).push({ ev, date }); });
   });
   Object.values(map).forEach(list => list.sort((a,b)=>((a.ev.heure||"")+"").localeCompare((b.ev.heure||"")+"")));
@@ -550,15 +556,17 @@ function eventsParJour(from, to) {
 
 function evCard(o, compact) {
   const ev = o.ev;
+  const mb = ev.membres || [];
   const recTxt = ev.rec && ev.rec !== "none" ? ' <span class="rec">↻</span>' : "";
   if (compact) {
-    return '<button class="mev" data-id="'+ev.id+'"><span class="dot" style="background:'+coulM(ev.membreId)+'"></span>'
+    return '<button class="mev" data-id="'+ev.id+'">'+mb.map(id =>
+      '<span class="dot" style="background:'+coulM(id)+'"></span>').join("")
       + (ev.heure ? '<span class="hh">'+esc(ev.heure)+'</span>' : "") + esc(ev.titre) + '</button>';
   }
-  return '<button class="ev" data-id="'+ev.id+'" style="border-left-color:'+coulM(ev.membreId)+'">'
+  return '<button class="ev" data-id="'+ev.id+'" style="border-left-color:'+(mb.length ? coulM(mb[0]) : "#64748b")+'">'
     + '<div class="time">'+(ev.heure ? esc(ev.heure) : "")+'</div>'
     + '<div class="body"><div class="et">'+esc(ev.titre)+recTxt+'<span class="cat">'+esc(ev.categorie)+'</span></div>'
-    + '<div class="em">'+esc(nomM(ev.membreId))+(ev.lieu?" · "+esc(ev.lieu):"")+'</div></div></button>';
+    + '<div class="em">'+mb.map(id => nomM(id)).join(", ")+(ev.lieu?" · "+esc(ev.lieu):"")+'</div></div></button>';
 }
 
 function bindCards(root) {
@@ -750,12 +758,27 @@ function renderMonth(map, today) {
     el.onclick = () => { el.parentElement.classList.add("open"); el.remove(); });
 }
 
+function fillMembreChips(selected) {
+  const box = $("fMembresChips"); box.innerHTML = "";
+  state.membres.forEach(m => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (selected.includes(m.id) ? " on" : "");
+    b.dataset.id = m.id;
+    b.innerHTML = '<span class="dot" style="background:'+m.couleur+'"></span>'+esc(m.nom);
+    b.onclick = () => b.classList.toggle("on");
+    box.appendChild(b);
+  });
+}
+function selectedMembres() {
+  const ids = Array.from($("fMembresChips").querySelectorAll(".chip.on")).map(b => b.dataset.id);
+  if (!ids.length && state.membres.length) ids.push(state.membres[0].id);
+  return ids;
+}
 function openModal(id, presetDate) {
   editId = id || null;
   $("modalTitle").textContent = id ? "Modifier l'événement" : "Nouvel événement";
   $("delBtn").style.display = id ? "" : "none";
-  const sel = $("fMembre"); sel.innerHTML = "";
-  state.membres.forEach(m => { const o=document.createElement("option"); o.value=m.id; o.textContent=m.nom; sel.appendChild(o); });
   const cs = $("fCat"); cs.innerHTML = "";
   CATS.forEach(c => { const o=document.createElement("option"); o.value=c; o.textContent=c; cs.appendChild(o); });
   const e = id ? state.events.find(x=>x.id===id) : null;
@@ -765,7 +788,8 @@ function openModal(id, presetDate) {
   $("fLieu").value = e ? (e.lieu||"") : "";
   $("fNotes").value = e ? (e.notes||"") : "";
   $("fRec").value = e ? (e.rec||"none") : "none";
-  if (e) { sel.value = e.membreId; cs.value = e.categorie; }
+  fillMembreChips(e ? e.membres : (state.membres[0] ? [state.membres[0].id] : []));
+  if (e) cs.value = e.categorie;
   $("modal").classList.add("open");
 }
 
@@ -785,7 +809,7 @@ $("saveBtn").onclick = () => {
   if (!titre) { $("fTitre").focus(); return; }
   const data = {
     titre, date: $("fDate").value, heure: $("fHeure").value,
-    membreId: $("fMembre").value, categorie: $("fCat").value, rec: $("fRec").value,
+    membres: selectedMembres(), categorie: $("fCat").value, rec: $("fRec").value,
     lieu: $("fLieu").value.trim(), notes: $("fNotes").value.trim()
   };
   if (editId) state.events = state.events.map(e => e.id===editId ? { ...e, ...data } : e);
@@ -818,7 +842,7 @@ $("expJsonBtn").onclick = () => {
 };
 $("expCsvBtn").onclick = () => {
   const rows = [["Titre","Date de début","Récurrence","Heure","Membre","Catégorie","Lieu","Notes"]];
-  state.events.forEach(ev => rows.push([ev.titre, ev.date, ev.rec||"none", ev.heure||"", nomM(ev.membreId), ev.categorie, ev.lieu||"", (ev.notes||"").replace(/\n/g," ")]));
+  state.events.forEach(ev => rows.push([ev.titre, ev.date, ev.rec||"none", ev.heure||"", (ev.membres||[]).map(nomM).join(", "), ev.categorie, ev.lieu||"", (ev.notes||"").replace(/\n/g," ")]));
   const csv = "\uFEFF" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(";")).join("\r\n");
   download("planning-famille-" + iso(new Date()) + ".csv", csv, "text/csv");
   toast("Export CSV téléchargé");
@@ -878,9 +902,10 @@ function buildIcs() {
       L.push("DTSTART;VALUE=DATE:" + icsDateLocal(ev.date));
       L.push("DTEND;VALUE=DATE:" + icsDateLocal(iso(d)));
     }
-    L.push("SUMMARY:" + icsEscape(ev.titre + " · " + nomM(ev.membreId)));
+    const nomsM = (ev.membres||[]).map(nomM).join(", ");
+    L.push("SUMMARY:" + icsEscape(ev.titre + " · " + nomsM));
     if (ev.lieu) L.push("LOCATION:" + icsEscape(ev.lieu));
-    const desc = ["Catégorie : " + ev.categorie, "Membre : " + nomM(ev.membreId)]
+    const desc = ["Catégorie : " + ev.categorie, "Membre : " + nomsM]
       .concat(ev.notes ? [ev.notes] : []);
     L.push("DESCRIPTION:" + icsEscape(desc.join("\n")));
     if (ev.rec === "hebdo") L.push("RRULE:FREQ=WEEKLY");
@@ -908,7 +933,7 @@ $("fileInput").onchange = e => {
       if (!ok) return;
       state.membres = mb.map(m => ({ id: m.id || uid(), nom: m.nom || "?", couleur: m.couleur || "#64748b" }));
       state.events = ev.map(v => ({ id: v.id || uid(), titre: v.titre, date: v.date, heure: v.heure||"",
-        membreId: v.membreId, categorie: v.categorie || "Autre", rec: v.rec || "none", lieu: v.lieu||"", notes: v.notes||"" }));
+        membres: Array.isArray(v.membres) ? v.membres : (v.membreId ? [v.membreId] : []), categorie: v.categorie || "Autre", rec: v.rec || "none", lieu: v.lieu||"", notes: v.notes||"" }));
       state.tasks = (Array.isArray(data.tasks) ? data.tasks : []).map(v => ({ id: v.id || uid(), titre: v.titre,
         membreId: v.membreId, prio: v.prio || "normale", echeance: v.echeance || "", notes: v.notes || "", fait: !!v.fait }));
       save(); render(); toast("Import réussi : " + state.events.length + " événements, " + state.tasks.length + " tâches");
@@ -952,7 +977,7 @@ function applyRemote(data, c, sha) {
   if (!Array.isArray(mb) || !Array.isArray(ev)) throw new Error("format invalide");
   state.membres = mb.map(m => ({ id: m.id || uid(), nom: m.nom || "?", couleur: m.couleur || "#64748b" }));
   state.events = ev.map(v => ({ id: v.id || uid(), titre: v.titre, date: v.date, heure: v.heure || "",
-    membreId: v.membreId, categorie: v.categorie || "Autre", rec: v.rec || "none", lieu: v.lieu || "", notes: v.notes || "" }));
+    membres: Array.isArray(v.membres) ? v.membres : (v.membreId ? [v.membreId] : []), categorie: v.categorie || "Autre", rec: v.rec || "none", lieu: v.lieu || "", notes: v.notes || "" }));
   state.tasks = (Array.isArray(data.tasks) ? data.tasks : []).map(v => ({ id: v.id || uid(), titre: v.titre,
     membreId: v.membreId, prio: v.prio || "normale", echeance: v.echeance || "", notes: v.notes || "", fait: !!v.fait }));
   save(); render();
