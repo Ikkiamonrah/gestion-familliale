@@ -220,7 +220,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=confirm,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.42";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.43";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -850,8 +850,11 @@ a.href=URL.createObjectURL(bL);a.download=nM;
 A.body.appendChild(a);a.click();
 Cf(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 }
+function pL(){
+return{app:"Planning Famille",version:AV,date:I(new H()),membres:S.membres,events:S.events,tasks:S.tasks,remarks:S.remarks};
+}
 $("expJsonBtn").onclick=()=>{
-dl("planning-famille-"+I(new H())+".json",K.stringify({app:"Planning Famille",version:AV,date:I(new H()),membres:S.membres,events:S.events,tasks:S.tasks,remarks:S.remarks},null,2),AJ);
+dl("planning-famille-"+I(new H())+".json",K.stringify(pL(),null,2),AJ);
 tS("Export JSON téléchargé");
 };
 $("expCsvBtn").onclick=()=>{
@@ -904,13 +907,11 @@ L.push("UID:"+ev.id+"@planning-famille");
 L.push("DTSTAMP:"+now);
 const mU=ev.fin&&ev.fin>ev.date;
 if(ev.heure){
-const h=Zp(ev.heure.slice(0,2),10),mn=Zp(ev.heure.slice(3,5)||"0",10);
-if(mU){
 L.push("DTSTART:"+icsDT(ev.date,ev.heure));
+if(mU){
 L.push("DTEND:"+icsDT(ev.fin,ev.hfin||ev.heure));
 }else{
-const mh=(h+1)%24,eH=(mh<10?"0":"")+mh;
-L.push("DTSTART:"+icsDT(ev.date,ev.heure));
+const h=Zp(ev.heure.slice(0,2),10),mn=Zp(ev.heure.slice(3,5)||"0",10),mh=(h+1)%24,eH=(mh<10?"0":"")+mh;
 L.push("DTEND:"+icsDT(ev.date,ev.hfin||(eH+":"+(mn<10?"0":"")+mn)));
 }
 }else{
@@ -1105,22 +1106,21 @@ sv();gD=!1;R();
 if($(TS).classList.contains("open"))rMl();
 gSv(P.assign(gC(),{lastSha:sha}));
 }
+const gH=c=>({Authorization:"Bearer "+c.token,Accept:GH});
 async function gP2(){
 const c=gRd();
 if(!c.owner||!c.repo||!c.token){gSt(MSG);return;}
 gSt("Envoi en cours…");
 try{
 let sha;
-const hd=await fetch(gU(c)+"?ref="+c.branch,{
-headers:{Authorization:"Bearer "+c.token,Accept:GH}});
+const hd=await fetch(gU(c)+"?ref="+c.branch,{headers:gH(c)});
 if(hd.ok)sha=(await hd.json()).sha;
 else if(hd.status!==404)throw new Error("lecture du dépôt : "+hd.status);
 const bY={message:"Planning Famille "+I(new H())+" · version "+AV,
-branch:c.branch,content:b4e(K.stringify({app:"Planning Famille",version:AV,date:I(new H()),
-membres:S.membres,events:S.events,tasks:S.tasks,remarks:S.remarks},null,2))};
+branch:c.branch,content:b4e(K.stringify(pL(),null,2))};
 if(sha)bY.sha=sha;
 const put=await fetch(gU(c),{method:"PUT",
-headers:{Authorization:"Bearer "+c.token,Accept:GH,"Content-Type":AJ},
+headers:P.assign(gH(c),{"Content-Type":AJ}),
 body:K.stringify(bY)});
 if(!put.ok)throw new Error("envoi : "+put.status);
 const ot=await put.json(),now=H.now();
@@ -1136,8 +1136,7 @@ const c=gC();
 if(!c.owner||!c.repo||!c.token){if(!au)gSt(MSG);return;}
 if(!au)gSt("Récupération…");
 try{
-const res=await fetch(gU(c)+"?ref="+(c.branch||"main"),{
-headers:{Authorization:"Bearer "+c.token,Accept:GH}});
+const res=await fetch(gU(c)+"?ref="+(c.branch||"main"),{headers:gH(c)});
 if(!res.ok)throw new Error(res.status===404?"fichier introuvable dans le dépôt":"accès : "+res.status);
 const j=await res.json();
 if(au&&j.sha===(c.lastSha||null))return;
