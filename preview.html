@@ -37,8 +37,9 @@
 </div>
 <div id=dayView style=display:none></div>
 <div id=remarksView style=display:none>
+<input type=search id=rFilter placeholder=Filtrer style=margin-bottom:12px />
 <div id=remarksList></div>
-<button class=btn id=addRemarkBtn style="width:100%;margin-top:16px">+ Ajouter une remarque</button>
+<button class=btn id=addRemarkBtn style="width:100%;margin-top:16px">+ Ajouter un pense-bête</button>
 </div>
 <div id=aiView style=display:none>
 <p class=empty id=aiMsg style="display:none;padding:10px 2px"></p>
@@ -70,7 +71,7 @@
 <button id=tabTaches>
 <svg viewBox="0 0 24 24"><path d="M4 7l2.5 2.5L11 5"/><path d="M4 17l2.5 2.5L11 15"/><path d="M13 8h8M13 12h8M13 16h5"/></svg>Tâches</button>
 <button id=tabRemarques>
-<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H9l-5 4z"/><path d="M8 7.5h8M8 11h5"/></svg>Remarques</button>
+<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H9l-5 4z"/><path d="M8 7.5h8M8 11h5"/></svg>Pense-bête</button>
 <button id=tabArchive>
 <svg viewBox="0 0 24 24"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>Archive</button>
 <button id=tabIA>
@@ -146,14 +147,11 @@
 </div>
 <div class=modal id=remarkModal>
 <div class=sheet>
-<h3 id=remarkTitle>Nouvelle remarque</h3>
+<h3 id=remarkTitle>Nouveau pense-bête</h3>
 <div class=fbar id=fbRe></div>
-<label>Remarque</label>
+<label>Pense-bête</label>
 <textarea id=rTexte rows=3 placeholder="Penser au goûter"></textarea>
-<div class=row2>
-<div><label>Date</label><input type=date id=rDate /></div>
 <div><label>Membre concerné</label><select id=rMembre></select></div>
-</div>
 <div class=actions>
 <button class=del id=rDelBtn style=display:none>Supprimer</button>
 <div class=spacer></div>
@@ -220,7 +218,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=confirm,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.44";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.45";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -484,24 +482,21 @@ sb(tD,"terminées")+
 sb(S.membres.length,"membres");
 $(PL).textContent="Tâches";
 }else if(iD){
-const ds=I(J),tDy=S.tasks.filter(t=>!t.fait&&!t.arch&&t.echeance===ds).length,rDy=S.remarks.filter(r=>!r.arch&&r.date===ds).length;
+const ds=I(J),tDy=S.tasks.filter(t=>!t.fait&&!t.arch&&t.echeance===ds).length;
 $(ST2).innerHTML=
 sb((mp[ds]||[]).length,"événements")+
-sb(tDy,"tâches")+
-sb(rDy,"remarques");
+sb(tDy,"tâches");
 const num=J.getDate()===1?"1er":J.getDate();
 $(PL).textContent=JRS[J.getDay()]+" "+num+" "+MIS[J.getMonth()]+" "+J.getFullYear();
 }else if(iR){
-const rFt=S.remarks.filter(r=>!r.arch&&(!r.date||r.date>=T)).length;
 $(ST2).innerHTML=
-sb(S.remarks.filter(r=>!r.arch).length,"remarques")+
-sb(rFt,"à venir")+
+sb(S.remarks.filter(r=>!r.arch).length,"pense-bêtes")+
 sb(S.membres.length,"membres");
-$(PL).textContent="Remarques";
+$(PL).textContent="Pense-bête";
 }else if(iA||iAr){
 $(ST2).innerHTML=iAr
 ?sb(S.tasks.filter(t=>t.arch).length,"tâches")+
-sb(S.remarks.filter(r=>r.arch).length,"remarques")
+sb(S.remarks.filter(r=>r.arch).length,"pense-bêtes")
 :sb(S.events.length,"événements")+
 sb(tO,"tâches à faire")+
 sb(S.membres.length,"membres");
@@ -581,7 +576,7 @@ bA(rt);
 function rC(r){
 const m=r.membreId?S.membres.find(x=>x.id===r.membreId):null,who=!r.membreId?"Tous":E(m?m.nom:"?"),col=(r.membreId&&m)?m.couleur:"var(--muted2)";
 return'<div class="task rem" data-r="'+r.id+'"><div class="body"><div class="t">'+fx(r.texte)+(r.pj?" 📎":"")+'</div>'
-+'<div class="m">'+dS(col)+who+' · '+fD(r.date)+'</div></div>'
++'<div class="m">'+dS(col)+who+'</div></div>'
 +'<button class="abtn" data-ra="'+r.id+'">'+iRA+'</button></div>';
 }
 function bA(rt){
@@ -589,16 +584,17 @@ rt.querySelectorAll(".abtn").forEach(b=>b.onclick=e=>{
 const o=(b.dataset.a?S.tasks:S.remarks).find(x=>x.id===(b.dataset.a||b.dataset.ra));
 if(!o)return;
 if(b.dataset.ra)e.stopPropagation();
-o.arch=!0;sv();R();tS(b.dataset.a?"Tâche archivée":"Remarque archivée");
+o.arch=!0;sv();R();tS(b.dataset.a?"Tâche archivée":"Pense-bête archivé");
 });
 }
 function rR(){
 const ls=$("remarksList");ls.innerHTML="";
+const q=($("rFilter").value||"").toLowerCase();
 const rm=S.remarks
-.filter(r=>!r.arch&&(F==="tous"||!r.membreId||r.membreId===F))
-.sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+.filter(r=>!r.arch&&(F==="tous"||!r.membreId||r.membreId===F)&&(!q||(r.texte||"").toLowerCase().includes(q)))
+.reverse();
 if(!rm.length){
-ls.innerHTML='<p class="empty big">Aucune remarque</p>';
+ls.innerHTML='<p class="empty big">Aucun pense-bête</p>';
 return;
 }
 rm.forEach(r=>ls.insertAdjacentHTML("beforeend",rC(r)));
@@ -606,9 +602,9 @@ ls.querySelectorAll(".rem").forEach(el=>el.onclick=()=>oR(el.dataset.r));
 bA(ls);
 }
 let eRm=null;
-function oR(id,pD){
+function oR(id){
 eRm=id||null;
-$("remarkTitle").textContent=id?"Modifier la remarque":"Nouvelle remarque";
+$("remarkTitle").textContent=id?"Modifier le pense-bête":"Nouveau pense-bête";
 dV($("rDelBtn"),id);
 const sl=$("rMembre");sl.innerHTML="";
 const opT=ce("option");opT.value="";opT.textContent="Tous";sl.appendChild(opT);
@@ -616,22 +612,22 @@ S.membres.forEach(m=>{const o=ce("option");o.value=m.id;o.textContent=m.nom;sl.a
 const r=id?S.remarks.find(x=>x.id===id):null;
 $("rTexte").value=r?(r.texte||""):"";
 pF("r",r?r.pj:null);
-$("rDate").value=r?(r.date||""):(pD||I(new H()));
 sl.value=r?(r.membreId||""):"";
 $(RM).classList.add("open");
 }
 $("addRemarkBtn").onclick=()=>oR(null);
+$("rFilter").oninput=R;
 $("rCancelBtn").onclick=()=>cL(RM);
 $(RM).onclick=bD(RM);
 $("rDelBtn").onclick=()=>{
-if(!Cm("Supprimer cette remarque ?"))return;
+if(!Cm("Supprimer ce pense-bête ?"))return;
 S.remarks=S.remarks.filter(r=>r.id!==eRm);
 sv();cL(RM);R();
 };
 $("rSaveBtn").onclick=()=>{
 const texte=$("rTexte").value.trim();
 if(!texte){$("rTexte").focus();return;}
-const dt={texte,date:$("rDate").value||I(new H()),membreId:$("rMembre").value,pj:pC.r||undefined};
+const dt={texte,membreId:$("rMembre").value,pj:pC.r||undefined};
 if(eRm)S.remarks=S.remarks.map(r=>r.id===eRm?P.assign({},r,dt):r);
 else S.remarks.push(P.assign({id:U()},dt));
 fE(RM);
@@ -642,7 +638,7 @@ const uD=S.tasks.filter(t=>!t.arch&&!t.fait&&t.echeance===ds&&fT(t))
 .sort((a,b)=>((RK[a.prio||"normale"])-(RK[b.prio||"normale"]))||a.titre.localeCompare(b.titre));
 const lTs=(ds===T)?S.tasks.filter(t=>!t.arch&&!t.fait&&t.echeance&&t.echeance<T&&fT(t))
 .sort((a,b)=>(a.echeance||"").localeCompare(b.echeance||"")):[];
-const done=S.tasks.filter(t=>!t.arch&&t.fait&&t.echeance===ds&&fT(t)),rm=S.remarks.filter(r=>!r.arch&&r.date===ds&&(F==="tous"||!r.membreId||r.membreId===F));
+const done=S.tasks.filter(t=>!t.arch&&t.fait&&t.echeance===ds&&fT(t));
 let h='<h3 class="dsec">Événements</h3>';
 h+=evs.length?evs.map(o=>eC(o,!1)).join(""):'<p class="empty">Aucun événement</p>';
 h+='<button class="wkempty" data-act="ev">+ Ajouter un événement</button>';
@@ -651,17 +647,12 @@ const dTs=lTs.concat(uD);
 h+=dTs.length?dTs.map(t=>'<div class="task">'+tC(t)+'</div>').join(""):'<p class="empty">Aucune tâche prévue</p>';
 h+=done.length?done.map(t=>'<div class="task done">'+tC(t)+'</div>').join(""):"";
 h+='<button class="wkempty" data-act="task">+ Ajouter une tâche</button>';
-h+='<h3 class="dsec">Remarques</h3>';
-h+=rm.length?rm.map(r=>rC(r)).join(""):'<p class="empty">Aucune remarque</p>';
-h+='<button class="wkempty" data-act="rem">+ Ajouter une remarque</button>';
 const v=$("dayView");
 v.innerHTML=h;
 bC(v);
 bTC(v);
-v.querySelectorAll(".rem").forEach(el=>el.onclick=()=>oR(el.dataset.r));
 v.querySelectorAll('[data-act="ev"]').forEach(b=>b.onclick=()=>oM(null,ds));
 v.querySelectorAll('[data-act="task"]').forEach(b=>b.onclick=()=>oT(null,ds));
-v.querySelectorAll('[data-act="rem"]').forEach(b=>b.onclick=()=>oR(null,ds));
 }
 function rT(){
 const ls=$("tasksList");
@@ -950,7 +941,7 @@ if(!Q.isArray(dt.membres)||!Q.isArray(dt.events))throw new Error("format");
 const ok=Cm("L'import remplacera le planning actuel ("+dt.events.length+" événements à importer). Continuer ?");
 if(!ok)return;
 nD(dt);
-sv();R();tS("Import réussi : "+S.events.length+" événements, "+S.tasks.length+" tâches, "+S.remarks.length+" remarques");
+sv();R();tS("Import réussi : "+S.events.length+" événements, "+S.tasks.length+" tâches, "+S.remarks.length+" pense-bêtes");
 }catch(err){tS("Fichier JSON invalide");}
 e.target.value="";
 };
@@ -1010,11 +1001,11 @@ function aiCtx(){
 const L=[],m2=eP(lun(new H()),D(lun(new H()),13));
 P.keys(m2).sort().forEach(d=>m2[d].forEach(o=>
 L.push(d+(o.ev.heure?" "+o.ev.heure:"")+" : "+o.ev.titre+" ("+(o.ev.membres||[]).map(N).join(", ")+")"+(o.span>1?" [jusqu'au "+o.ev.fin+"]":""))));
-const T=S.tasks.filter(t=>!t.arch).map(t=>(t.fait?"[fait] ":"")+(t.echeance?t.echeance+" : ":"")+t.titre+" ("+N(t.membreId)+")"),R=S.remarks.filter(r=>!r.arch).map(r=>r.date+" : "+r.texte+(r.membreId?" ("+N(r.membreId)+")":""));
+const T=S.tasks.filter(t=>!t.arch).map(t=>(t.fait?"[fait] ":"")+(t.echeance?t.echeance+" : ":"")+t.titre+" ("+N(t.membreId)+")"),R=S.remarks.filter(r=>!r.arch).map(r=>r.texte+(r.membreId?" ("+N(r.membreId)+")":""));
 return"Date du jour : "+I(new H())+"\nMembres : "+S.membres.map(m=>m.nom).join(", ")
 +"\nÉvénements (2 semaines) :\n"+(L.length?L.join("\n"):"aucun")
 +"\nTâches :\n"+(T.length?T.join("\n"):"aucune")
-+"\nRemarques :\n"+(R.length?R.join("\n"):"aucune");
++"\nPense-bêtes :\n"+(R.length?R.join("\n"):"aucune");
 }
 async function aK(){
 const q=$(AIN).value.trim();
@@ -1042,13 +1033,13 @@ const v=$("archiveList"),at=S.tasks.filter(t=>t.arch),ar=S.remarks.filter(r=>r.a
 let h='<h3 class="dsec">Tâches soldées</h3>';
 h+=at.length?at.map(t=>aC(t.fait?"done":"","rt",t.id,fx(t.titre),
 E(N(t.membreId))+(t.echeance?' · '+fD(t.echeance):''),"sold","soldée")).join(""):'<p class="empty">Aucune tâche</p>';
-h+='<h3 class="dsec">Remarques prises en compte</h3>';
+h+='<h3 class="dsec">Pense-bêtes pris en compte</h3>';
 h+=ar.length?ar.map(r=>aC("rem","rr",r.id,fx(r.texte),
-(r.membreId?E(N(r.membreId)):"Tous")+' · '+fD(r.date),"ack","prise en compte")).join(""):'<p class="empty">Aucune remarque</p>';
+(r.membreId?E(N(r.membreId)):"Tous"),"ack","prise en compte")).join(""):'<p class="empty">Aucun pense-bête</p>';
 v.innerHTML=h;
 v.querySelectorAll(".abtn").forEach(b=>b.onclick=()=>{
 const arr=b.dataset.rt?S.tasks:S.remarks,o=arr.find(y=>y.id===(b.dataset.rt||b.dataset.rr));
-if(o){o.arch=!1;sv();R();tS(b.dataset.rt?"Tâche restaurée":"Remarque restaurée");}
+if(o){o.arch=!1;sv();R();tS(b.dataset.rt?"Tâche restaurée":"Pense-bête restauré");}
 });
 dV($("archClearBtn"),at.length||ar.length);
 }
@@ -1098,7 +1089,7 @@ S.events=ev.map(v=>({id:v.id||U(),titre:v.titre,date:v.date,heure:v.heure||"",hf
 membres:Q.isArray(v.membres)?v.membres:(v.membreId?[v.membreId]:[]),fin:v.fin||v.date||"",categorie:v.categorie||"Autre",rec:v.rec||"none",jqa:v.jqa||"",lieu:v.lieu||"",notes:v.notes||"",pj:v.pj||undefined}));
 S.tasks=(Q.isArray(dt.tasks)?dt.tasks:[]).map(v=>({id:v.id||U(),titre:v.titre,
 membreId:v.membreId,prio:v.prio||"normale",echeance:v.echeance||"",notes:v.notes||"",pj:v.pj||undefined,fait:!!v.fait}));
-S.remarks=(Q.isArray(dt.remarks)?dt.remarks:[]).map(v=>({id:v.id||U(),texte:v.texte||"",date:v.date||"",membreId:v.membreId||"",pj:v.pj||undefined}));
+S.remarks=(Q.isArray(dt.remarks)?dt.remarks:[]).map(v=>({id:v.id||U(),texte:v.texte||"",membreId:v.membreId||"",pj:v.pj||undefined}));
 }
 function aR(dt,c,sha){
 nD(dt);
