@@ -219,7 +219,7 @@ const JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
 const JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
 const MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const KEY="planning-famille-v2";
-const AV="1.0.34";
+const AV="1.0.35";
 const U=()=>Math.random().toString(36).slice(2,10);
 const I=d=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());};
 const lun=bZ=>{const d=new Date(bZ);const j=(d.getDay()+6)%7;d.setDate(d.getDate()-j);return d;};
@@ -1162,6 +1162,7 @@ if(!c.auto||!c.token||!gD)return;
 gP2();
 }
 setInterval(gAP,300000);
+A.addEventListener("visibilitychange",()=>{if(!A.hidden)gAP();});
 ghF();
 if(gC().autopull&&gC().token)gP(true);
 $("footer").innerHTML="<div id='sa'></div>Planning Famille · version "+AV;
