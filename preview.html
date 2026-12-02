@@ -109,7 +109,7 @@
 <div><label>Série jusqu'au (optionnel)</label><input type=date id=fJqa /></div>
 </div>
 <label>Notes (optionnel)</label>
-<textarea id=fNotes rows=2></textarea>
+<textarea id=fNotes rows=4></textarea>
 <div class=actions>
 <button class=del id=delBtn style=display:none>Supprimer la série</button>
 <div class=spacer></div>
@@ -136,7 +136,7 @@
 <label>Échéance (optionnel)</label>
 <input type=date id=tEch />
 <label>Notes (optionnel)</label>
-<textarea id=tNotes rows=2></textarea>
+<textarea id=tNotes rows=4></textarea>
 <div class=actions>
 <button class=del id=tDelBtn style=display:none>Supprimer</button>
 <div class=spacer></div>
@@ -150,7 +150,7 @@
 <h3 id=remarkTitle>Nouveau pense-bête</h3>
 <div class=fbar id=fbRe></div>
 <label>Pense-bête</label>
-<textarea id=rTexte rows=3 placeholder="Penser au goûter"></textarea>
+<textarea id=rTexte rows=6 placeholder="Penser au goûter"></textarea>
 <div><label>Membre concerné</label><select id=rMembre></select></div>
 <div class=actions>
 <button class=del id=rDelBtn style=display:none>Supprimer</button>
@@ -218,7 +218,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=confirm,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.45";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.46";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -369,6 +369,7 @@ $(md).querySelectorAll("input, textarea").forEach(el=>el.onfocus=()=>{fF[md]=el;
 bF("fbEv",MD,"fTitre");
 bF("fbTa",TM,"tTitre");
 bF("fbRe",RM,"rTexte");
+A.querySelectorAll("textarea").forEach(t=>t.oninput=()=>{t.style.height="auto";t.style.height=t.scrollHeight+"px";});
 let pC={};
 function pB(k){
 return"<div class='row2 pjrow'><div><label>Photo</label><input type=file id="+k+"PjI accept=image/*></div><div><label>Fichier</label><input type=file id="+k+"PjF></div></div><p class='hint' id="+k+"PjV></p>";
