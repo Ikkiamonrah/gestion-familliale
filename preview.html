@@ -176,11 +176,8 @@
 <label>Membres (prénoms)</label>
 <div id=membresList></div>
 <button class=btn id=addMembreBtn style="width:100%;margin-bottom:14px">+ Ajouter un membre</button>
-<label>Export et import</label>
-<div class=setlist id=setList></div>
-<p class=hint>L'import remplace le planning actuel.</p>
 <label class=chk>
-<svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 style="width:16px;height:16px;flex:0 0 auto"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>Client IA (facultatif)</label>
+<svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 style="width:16px;height:16px;flex:0 0 auto"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>Assistant IA (facultatif)</label>
 <select id=iaProv>
 <option value=mistral>Mistral AI</option>
 <option value=gemini>Gemini (Google)</option>
@@ -192,6 +189,9 @@
 </div>
 <p class=hint id=iaStatus></p>
 <p class=hint>La clé reste stockée sur cet appareil.</p>
+<label>Export et import</label>
+<div class=setlist id=setList></div>
+<p class=hint>L'import remplace le planning actuel.</p>
 <label>Synchronisation GitHub</label>
 <input id=ghOwner placeholder="Propriétaire" />
 <input id=ghRepo placeholder="Dépôt" />
@@ -211,13 +211,16 @@ Sauvegarde auto (5 min)
 </div>
 <p class=hint id=ghStatus></p>
 <p class=hint>Jeton « fine-grained » limité au dépôt (Contents : Read and write), stocké sur cet appareil.</p>
+<label>Réinitialisation application</label>
+<p class=hint>Efface toutes les données de cet appareil.</p>
+<button class="btn sec" id=resetBtn style="width:100%;color:var(--del);border-color:var(--del)">Réinitialiser</button>
 <button class="btn sec" id=themeCloseBtn style=width:100%>Fermer</button>
 </div>
 </div>
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=confirm,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.39";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.40";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -254,6 +257,7 @@ let W=lun(new H()),M=new H(),J=new H(),V="semaine",F="tous",eI=null;
 const $=id=>A.getElementById(id),ce=t=>cN(t),cL=id=>$(id).classList.remove("open");
 const bD=id=>e=>{if(e.target===$(id))cL(id);};
 const dV=(el,on)=>{el.style.display=on?"":"none";};
+const fE=x=>{sv();cL(x);R();tS("Enregistré");};
 const N=id=>(S.membres.find(m=>m.id===id)||{}).nom||"?",fD=s=>s?s.split("-").reverse().join("/"):"",hM=A.documentElement,mq=window.matchMedia("(prefers-color-scheme: light)");
 function tPf(){
 const v=B.getItem("pf-theme");
@@ -265,15 +269,17 @@ hM.dataset.theme=rsv==="light"?"light":"";
 }
 mq.addEventListener("change",aTh);
 aTh();
-function sTP(v){
-B.setItem("pf-theme",v);
-aTh();
+function sYT(){
 A.querySelectorAll(QT).forEach(b=>
 b.classList.toggle("act",b.dataset.t===tPf()));
 }
+function sTP(v){
+B.setItem("pf-theme",v);
+aTh();
+sYT();
+}
 $("setBtn").onclick=()=>{
-A.querySelectorAll(QT).forEach(b=>
-b.classList.toggle("act",b.dataset.t===tPf()));
+sYT();
 rMl();
 iaF();
 ghF();
@@ -321,6 +327,11 @@ sv();return !0;
 }
 $("addMembreBtn").onclick=()=>{if(aMb())rMl(),R();};
 $("themeCloseBtn").onclick=()=>{cL(TS);R();};
+$("resetBtn").onclick=()=>{
+if(!Cm("Tout effacer ? Action définitive."))return;
+[KEY,iK,gK,"planning-famille-v1"].forEach(k=>B.removeItem(k));
+location.reload();
+};
 $(TS).onclick=bD(TS);
 const SR=[
 ["expJsonBtn","<path d='M12 3v12m-4-4 4 4 4-4M4 17v2h16v-2'/>","Exporter la sauvegarde","JSON complet du planning"],
@@ -623,7 +634,7 @@ if(!texte){$("rTexte").focus();return;}
 const dt={texte,date:$("rDate").value||I(new H()),membreId:$("rMembre").value,pj:pC.r||undefined};
 if(eRm)S.remarks=S.remarks.map(r=>r.id===eRm?P.assign({},r,dt):r);
 else S.remarks.push(P.assign({id:U()},dt));
-sv();cL(RM);R();tS("Remarque enregistrée");
+fE(RM);
 };
 function rJ(mp,T){
 const ds=I(J),fT=t=>F==="tous"||t.membreId===F,evs=mp[ds]||[];
@@ -704,7 +715,7 @@ const dt={titre,membreId:$("tMembre").value,prio:$("tPrio").value,
 echeance:$("tEch").value,notes:$("tNotes").value.trim(),pj:pC.t||undefined};
 if(eTk)S.tasks=S.tasks.map(t=>t.id===eTk?P.assign({},t,dt):t);
 else S.tasks.push(P.assign({id:U(),fait:!1},dt));
-sv();cL(TM);R();tS("Tâche enregistrée");
+fE(TM);
 };
 function rW(mp,T){
 const G=$("grid");G.innerHTML="";
@@ -818,7 +829,7 @@ lieu:$("fLieu").value.trim(),notes:$("fNotes").value.trim()
 };
 if(eI)S.events=S.events.map(e=>e.id===eI?{...e,...dt}:e);
 else S.events.push({id:U(),...dt});
-sv();cL(MD);R();tS("Événement enregistré");
+fE(MD);
 };
 $("prevBtn").onclick=()=>{
 if(V==="semaine")W=aW(W,-1);
@@ -933,16 +944,11 @@ const fL=e.target.files[0];if(!fL)return;
 const rd=new FileReader();
 rd.onload=()=>{
 try{
-const dt=K.parse(rd.result),mb=dt.membres,ev=dt.events;
-if(!Q.isArray(mb)||!Q.isArray(ev))throw new Error("format");
-const ok=Cm("L'import remplacera le planning actuel ("+ev.length+" événements à importer). Continuer ?");
+const dt=K.parse(rd.result);
+if(!Q.isArray(dt.membres)||!Q.isArray(dt.events))throw new Error("format");
+const ok=Cm("L'import remplacera le planning actuel ("+dt.events.length+" événements à importer). Continuer ?");
 if(!ok)return;
-S.membres=mb.map(m=>({id:m.id||U(),nom:m.nom||"?",couleur:m.couleur||"#64748b"}));
-S.events=ev.map(v=>({id:v.id||U(),titre:v.titre,date:v.date,heure:v.heure||"",hfin:v.hfin||"",
-membres:Q.isArray(v.membres)?v.membres:(v.membreId?[v.membreId]:[]),fin:v.fin||v.date||"",categorie:v.categorie||"Autre",rec:v.rec||"none",jqa:v.jqa||"",lieu:v.lieu||"",notes:v.notes||"",pj:v.pj||undefined}));
-S.tasks=(Q.isArray(dt.tasks)?dt.tasks:[]).map(v=>({id:v.id||U(),titre:v.titre,
-membreId:v.membreId,prio:v.prio||"normale",echeance:v.echeance||"",notes:v.notes||"",pj:v.pj||undefined,fait:!!v.fait}));
-S.remarks=(Q.isArray(dt.remarks)?dt.remarks:[]).map(v=>({id:v.id||U(),texte:v.texte||"",date:v.date||"",membreId:v.membreId||"",pj:v.pj||undefined}));
+nD(dt);
 sv();R();tS("Import réussi : "+S.events.length+" événements, "+S.tasks.length+" tâches, "+S.remarks.length+" remarques");
 }catch(err){tS("Fichier JSON invalide");}
 e.target.value="";
@@ -1083,7 +1089,7 @@ function gU(c){
 return"https://api.github.com/repos/"+Y(c.owner)+"/"+Y(c.repo)
 +"/contents/"+c.path.split("/").map(Y).join("/");
 }
-function aR(dt,c,sha){
+function nD(dt){
 const mb=dt.membres,ev=dt.events;
 if(!Q.isArray(mb)||!Q.isArray(ev))throw new Error("format invalide");
 S.membres=mb.map(m=>({id:m.id||U(),nom:m.nom||"?",couleur:m.couleur||"#64748b"}));
@@ -1092,6 +1098,9 @@ membres:Q.isArray(v.membres)?v.membres:(v.membreId?[v.membreId]:[]),fin:v.fin||v
 S.tasks=(Q.isArray(dt.tasks)?dt.tasks:[]).map(v=>({id:v.id||U(),titre:v.titre,
 membreId:v.membreId,prio:v.prio||"normale",echeance:v.echeance||"",notes:v.notes||"",pj:v.pj||undefined,fait:!!v.fait}));
 S.remarks=(Q.isArray(dt.remarks)?dt.remarks:[]).map(v=>({id:v.id||U(),texte:v.texte||"",date:v.date||"",membreId:v.membreId||"",pj:v.pj||undefined}));
+}
+function aR(dt,c,sha){
+nD(dt);
 sv();gD=!1;R();
 if($(TS).classList.contains("open"))rMl();
 gSv(P.assign(gC(),{lastSha:sha}));
