@@ -72,7 +72,7 @@
 <button id=tabRemarques>
 <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H9l-5 4z"/><path d="M8 7.5h8M8 11h5"/></svg>Pense-bête</button>
 <button id=tabArchive>
-<svg viewBox="0 0 24 24"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>Archive</button>
+<svg viewBox="0 0 24 24"><rect x=3 y=4.5 width=18 height=4.5 rx="0.75"/><path d="M5.25 9v9.75h13.5V9"/><path d="M9.75 13.5h4.5"/></svg>Archive</button>
 <button id=tabIA>
 <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>IA</button>
 </nav>
@@ -217,7 +217,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=confirm,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.59";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.60";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -551,7 +551,7 @@ else if(iD)rJ(mp,T);
 else if(iW)rW(mp,T);
 else rM(mp,T);
 }
-const RK={haute:0,normale:1,basse:2},iRA='<svg viewBox="0 0 24 24"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>';
+const RK={haute:0,normale:1,basse:2},iRA='<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="4.5" rx="0.75"/><path d="M5.25 9v9.75h13.5V9"/><path d="M9.75 13.5h4.5"/></svg>';
 function tC(t){
 const lT=!t.fait&&t.echeance&&t.echeance<I(new H());
 return'<button class="tchk'+(t.fait?' on':'')+'" data-c="'+t.id+'">'
