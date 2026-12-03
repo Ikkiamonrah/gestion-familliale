@@ -170,7 +170,7 @@
 <button data-t=light>Clair</button>
 <button data-t=system>Système</button>
 </div>
-<label>Membres (prénoms)</label>
+<label>Membres</label>
 <div id=membresList></div>
 <button class="btn add" id=addMembreBtn style="width:100%;margin-bottom:14px">+ Ajouter un membre</button>
 <label class=chk>
@@ -185,7 +185,7 @@
 <button class="btn sec sm" id=iaTestBtn>Tester</button>
 </div>
 <p class=hint id=iaStatus></p>
-<p class=hint>La clé reste stockée sur cet appareil.</p>
+<p class=hint>La clé reste sur cet appareil.</p>
 <label>Export et import</label>
 <div class=setlist id=setList></div>
 <p class=hint>L'import remplace le planning actuel.</p>
@@ -209,8 +209,8 @@ Sauvegarde auto (5 min)
 <p class=hint id=ghStatus></p>
 <p class=hint>Jeton fine-grained (Contents : Read and write) stocké sur cet appareil.</p>
 <label>Réinitialiser</label>
-<p class=hint>Efface toutes les données de cet appareil.</p>
 <button class="btn dang" id=resetBtn style=width:100%>Effacer toutes les données</button>
+<p class=hint>Supprime définitivement toutes les données et réglages de cet appareil. Opération irréversible.</p>
 <label>À propos</label>
 <p class=hint id=apropos></p>
 <button class="btn sec" id=themeCloseBtn style=width:100%>Fermer</button>
@@ -219,7 +219,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=confirm,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.66";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.67";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
