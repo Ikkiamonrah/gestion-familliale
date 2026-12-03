@@ -74,7 +74,7 @@
 <button id=tabArchive>
 <svg viewBox="0 0 24 24"><rect x=3 y=4.5 width=18 height=4.5 rx="0.75"/><path d="M5.25 9v9.75h13.5V9"/><path d="M9.75 13.5h4.5"/></svg>Archive</button>
 <button id=tabIA>
-<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>IA</button>
+<svg viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect x=4 y=8 width=16 height=12 rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg>IA</button>
 </nav>
 <input type=file id=fileInput accept=.json,application/json style=display:none />
 
@@ -174,7 +174,7 @@
 <div id=membresList></div>
 <button class="btn add" id=addMembreBtn style="width:100%;margin-bottom:14px">+ Ajouter un membre</button>
 <label class=chk>
-<svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 style="width:16px;height:16px;flex:0 0 auto"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>Assistant IA (facultatif)</label>
+<svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 style="width:16px;height:16px;flex:0 0 auto"><path d="M12 8V4H8"/><rect x=4 y=8 width=16 height=12 rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg>Assistant IA (facultatif)</label>
 <select id=iaProv>
 <option value=mistral>Mistral AI</option>
 <option value=gemini>Gemini (Google)</option>
@@ -217,7 +217,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=confirm,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.60";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.61";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
