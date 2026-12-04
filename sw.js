@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.79";
-const NOTES = "Icônes PWA en PNG 192/512 (maskable), manifeste basculé, cache enrichi.";
+const CACHE = "planning-famille-1.0.80";
+const NOTES = "Icône iOS (apple-touch-icon) et couleur de barre système suivant le thème.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
