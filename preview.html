@@ -247,7 +247,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.80";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.81";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -1218,10 +1218,18 @@ setInterval(gAP,300000);
 A.addEventListener("visibilitychange",()=>{if(!A.hidden)gAP();});
 ghF();
 if(gC().autopull&&gC().token)gP(!0);
-$("footer").innerHTML="<div id='sa'></div>Planning Famille · version "+AV;
+$("footer").innerHTML="<div id='sa'></div>Planning Famille · version "+AV+"<span id='olTx' style='display:none'> · hors ligne</span>";
 $("apropos").textContent="Planning Famille · version "+AV+" · application web progressive autonome.";
 if(gC().savedAt)$("sa").textContent=sT(gC().savedAt);
 R();
+const oQP=new URLSearchParams(location.search);
+if(oQP.get("vue")==="semaine")$("tabSemaine").click();
+if(oQP.get("ajout")==="evenement")oM(null);
+if(oQP.get("ajout")==="tache")oT(null);
+function olUp(){const el=$("olTx");if(el)el.style.display=navigator.onLine?"none":"inline"}
+window.addEventListener("online",()=>{olUp();tS("Connexion rétablie.");if(gC().token)gP(!0)});
+window.addEventListener("offline",()=>{olUp();tS("Connexion perdue. Les saisies restent enregistrées sur cet appareil.")});
+olUp();
 if("serviceWorker"in navigator&&location.protocol==="https:"){
 navigator.serviceWorker.register("sw.js").then(r=>{r.addEventListener("updatefound",()=>{const n=r.installing;if(!n)return;n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)upShow()})})}).catch(()=>{});function upShow(){$("upFrom").textContent=AV;$("upBar").style.display="flex";fetch("sw.js?v="+Date.now()).then(r=>r.text()).then(t=>{const c=/CACHE\s*=\s*"([^"]+)"/.exec(t);if(c){const m=/([0-9]+\.[0-9]+\.[0-9]+)/.exec(c[1]);if(m)$("upTo").textContent=m[1]}const n=/NOTES\s*=\s*"([^"]*)"/.exec(t);if(n&&n[1])$("upNotes").textContent=n[1]}).catch(()=>{})}
 $("upBtn").onclick=()=>location.reload();$("upLater").onclick=()=>{$("upBar").style.display="none"};
