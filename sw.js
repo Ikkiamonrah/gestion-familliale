@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.80";
-const NOTES = "Icône iOS (apple-touch-icon) et couleur de barre système suivant le thème.";
+const CACHE = "planning-famille-1.0.81";
+const NOTES = "Raccourcis d'application (manifeste) et indicateur hors ligne.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
