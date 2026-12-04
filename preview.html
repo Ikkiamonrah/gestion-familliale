@@ -176,6 +176,18 @@
 </div>
 </div>
 
+<div class=modal role=dialog aria-modal=true aria-labelledby=mAddT id=mAdd>
+<div class=sheet>
+<h3 id=mAddT>Ajouter un membre</h3>
+<label>Prénom</label>
+<input id=mAddIn placeholder="Prénom du membre" autocomplete=off>
+<div class=fbar style="margin:14px 0 0">
+<button class="btn sec" id=mAddNo>Annuler</button>
+<button class=btn id=mAddOk>Ajouter</button>
+</div>
+</div>
+</div>
+
 <div class=modal id=themeSheet>
 <div class=sheet>
 <h3>Réglages</h3>
@@ -234,7 +246,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.75";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.76";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -334,13 +346,31 @@ row.appendChild(dot);row.appendChild(ip);row.appendChild(del);
 bx.appendChild(row);
 });
 }
+/* v1.0.76 : ajout de membre par fenêtre interne, fin du prompt() natif */
+let mbAskRes=null,mbAskFocus=null;
 function aMb(){
-const nom=prompt("Prénom du membre ?");
-if(!nom||!nom.trim())return !1;
-S.membres.push({id:U(),nom:nom.trim(),couleur:CLS[S.membres.length%CLS.length]});
-sv();return !0;
+return new Promise(r=>{
+mbAskRes=r;mbAskFocus=A.activeElement;
+$("mAddIn").value="";
+$("mAdd").classList.add("open");
+$("mAddIn").focus();
+});
 }
-$("addMembreBtn").onclick=()=>{if(aMb())rMl(),R();};
+function mbAskClose(v){
+cL("mAdd");
+if(mbAskFocus){mbAskFocus.focus();mbAskFocus=null}
+if(mbAskRes){const r=mbAskRes;mbAskRes=null;r(v)}
+}
+$("mAddNo").onclick=()=>mbAskClose(false);
+$("mAddOk").onclick=()=>{
+const nom=$("mAddIn").value;
+if(!nom||!nom.trim()){tS("Saisissez un prénom.");return}
+S.membres.push({id:U(),nom:nom.trim(),couleur:CLS[S.membres.length%CLS.length]});
+sv();mbAskClose(true);
+};
+$("mAddIn").onkeydown=e=>{if(e.key==="Enter")$("mAddOk").click()};
+$("mAdd").onclick=e=>{if(e.target===$("mAdd"))mbAskClose(false)};
+$("addMembreBtn").onclick=async()=>{if(await aMb())rMl(),R();};
 $("themeCloseBtn").onclick=()=>{cL(TS);R();};
 $("resetBtn").onclick=async()=>{
 if(!(await Cm("Tout effacer ? Action définitive.",1)))return;
@@ -434,7 +464,7 @@ function cmO(mg,dg){return new Promise(r=>{cmR=r;$("cmMsg").textContent=mg;$("cm
 function cmC(v){$("cmSheet").classList.remove("open");if(cmF){cmF.focus();cmF=null}if(cmR){const r=cmR;cmR=null;r(v)}}
 $("cmNon").onclick=()=>cmC(false);
 $("cmOui").onclick=()=>cmC(true);
-A.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("cmSheet").classList.contains("open")){cmC(false);return}if([TS,MD,RM,TM].some(id=>$(id).classList.contains("open"))){cL(TS);cL(MD);cL(RM);cL(TM);R()}});
+A.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("cmSheet").classList.contains("open")){cmC(false);return}if($("mAdd").classList.contains("open")){mbAskClose(false);return}if([TS,MD,RM,TM].some(id=>$(id).classList.contains("open"))){cL(TS);cL(MD);cL(RM);cL(TM);R()}});
 function oc(ev,fr,to){
 const ot=[];
 if(!ev.rec||ev.rec==="none"){
@@ -547,7 +577,7 @@ ch.appendChild(b);
 });
 const dCp=ce("button");
 dCp.className="chip";dCp.textContent="+ membre";
-dCp.onclick=()=>{if(aMb())R();};
+dCp.onclick=async()=>{if(await aMb())R();};
 ch.appendChild(dCp);
 dV(ch,!(iA||iAr));
 dV($("weekView"),iW);
