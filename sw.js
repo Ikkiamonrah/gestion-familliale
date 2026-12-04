@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.77";
-const NOTES = "Carte de mise à jour enrichie : versions d’origine et cible affichées, notes de version, choix Plus tard.";
+const CACHE = "planning-famille-1.0.78";
+const NOTES = "Carte de mise à jour : terminologie « Mise à jour effectuée », saut de version et nouveautés mis en avant.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg"];
 
 self.addEventListener("install", e => {
