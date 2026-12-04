@@ -1,6 +1,6 @@
-const CACHE = "planning-famille-1.0.78";
-const NOTES = "Carte de mise à jour : terminologie « Mise à jour effectuée », saut de version et nouveautés mis en avant.";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg"];
+const CACHE = "planning-famille-1.0.79";
+const NOTES = "Icônes PWA en PNG 192/512 (maskable), manifeste basculé, cache enrichi.";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
