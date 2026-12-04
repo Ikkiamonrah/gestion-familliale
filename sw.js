@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.81";
-const NOTES = "Raccourcis d'application (manifeste) et indicateur hors ligne.";
+const CACHE = "planning-famille-1.0.82";
+const NOTES = "Harmonisation visuelle des réglages : libellés, cases à cocher, champs GitHub et listes au standard commun.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
