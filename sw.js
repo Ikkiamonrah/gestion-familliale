@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.83";
-const NOTES = "Réglages GitHub : boutons Envoyer et Récupérer harmonisés (icônes 📤 et ↓).";
+const CACHE = "planning-famille-1.0.84";
+const NOTES = "Réglages GitHub : boutons Envoyer et Récupérer en pleine largeur, identiques dans les trois applications.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
