@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.82";
-const NOTES = "Harmonisation visuelle des réglages : libellés, cases à cocher, champs GitHub et listes au standard commun.";
+const CACHE = "planning-famille-1.0.83";
+const NOTES = "Réglages GitHub : boutons Envoyer et Récupérer harmonisés (icônes 📤 et ↓).";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
