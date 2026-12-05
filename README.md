@@ -25,6 +25,10 @@ Application web progressive (PWA) de planification familiale : événements part
 - Archive : tâches soldées et pense-bêtes pris en compte, restauration en un appui
 - Vue Tâches et vue Remarques avec statistiques (à faire, membres, pense-bêtes)
 
+### Photos et pièces jointes
+- Photo ou fichier joint (300 Ko maximum) sur les événements, tâches et pense-bêtes ; la photo est compressée automatiquement
+- Vignette de prévisualisation sur les cartes et dans la fiche de saisie ; un appui sur la photo ouvre une visionneuse plein écran, fermeture au toucher ou avec la touche Échap
+
 ### Assistant IA
 - Onglet dédié : posez des questions sur le planning et les tâches (fournisseur au choix, Mistral AI ou Google Gemini)
 - Le contexte (date, membres, événements des deux semaines à venir, tâches et pense-bêtes actifs) accompagne chaque question
@@ -61,10 +65,24 @@ Application web progressive (PWA) de planification familiale : événements part
 - `manifest.webmanifest`, `icon.svg`, `favicon.svg` : manifeste et icônes PWA
 - `preview.html` : copie de contrôle utilisée pour la publication en deux temps
 
+## Historique des mises à jour
+
+- 1.0.86 : prévisualisation des photos, vignettes cliquables sur les cartes des tâches, pense-bêtes et événements, visionneuse plein écran
+- 1.0.85 : service worker unifié et manifestes alignés (même code et même structure dans les trois applications)
+- 1.0.84 : boutons Envoyer et Récupérer de la synchronisation GitHub en pleine largeur
+- 1.0.83 : réglages GitHub harmonisés (icônes des boutons Envoyer et Récupérer, aide commune)
+- 1.0.82 : harmonisation visuelle des Réglages (libellés, cases à cocher, champs GitHub, listes)
+- 1.0.81 : raccourcis d'application (manifeste) et indicateur hors ligne dans le pied de page
+- 1.0.80 : icône iOS (apple-touch-icon) et couleur de barre système suivant le thème
+- 1.0.79 : icônes PWA en PNG 192/512 (maskable), manifeste basculé, cache enrichi
+- 1.0.78 : carte de mise à jour « Mise à jour effectuée », saut de version et nouveautés mis en avant
+- 1.0.77 : carte d'information de mise à jour enrichie (titre, notes de version, boutons)
+- 1.0.76 : fenêtre interne d'ajout de membre, sans boîte de dialogue native
+
 ## Version
 
-Version actuelle : 1.0.75
+Version actuelle : 1.0.86
 
-Le numéro de version et le nom du cache du service worker sont alignés (version 1.0.75, cache planning-famille-1.0.75) et s'incrémentent de concert à chaque publication.
+Le numéro de version et le nom du cache du service worker sont alignés (version 1.0.86, cache planning-famille-1.0.86) et s'incrémentent de concert à chaque publication.
 
 Publiée sur GitHub Pages depuis la branche `main`.
