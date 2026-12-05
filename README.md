@@ -6,7 +6,7 @@ Application web progressive (PWA) de planification familiale : événements part
 
 ## Fonctionnalités
 
-- Vues Jour, Semaine et Mois : navigation précédent, suivant et aujourd'hui, jour actuel surligné, ouverture sur la vue du jour, filtre par membre sur toutes les vues, tâches à réaliser du jour affichées sous les événements de chaque colonne de la vue Semaine, tuiles de la vue Mois affichant l'initiale du membre et le titre tronqué sous l'heure sur smartphone
+- Vues Jour, Semaine et Mois : navigation précédent, suivant et aujourd'hui, jour actuel surligné, ouverture sur la vue du jour, filtre par membre sur toutes les vues, tâches à réaliser du jour affichées sous les événements de chaque colonne de la vue Semaine, vue Mois avec initiales de membres sur les tuiles et, sur smartphone en portrait, cellules compactes affichant le jour, la date et le nombre d'événements
 - Événements : titre, date de début, date de fin (événements sur plusieurs jours), heure, plusieurs membres par événement, catégorie, lieu et notes, avec mise en forme (gras, italique, souligné, listes, texte barré)
 - Récurrences : aucune, chaque semaine, toutes les deux semaines, chaque mois
 - Membres avec pastille de couleur : ajout, renommage et suppression depuis les Réglages
@@ -21,8 +21,8 @@ Application web progressive (PWA) de planification familiale : événements part
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.93 : vue Mois, sur smartphone en portrait, cellules compactes affichant le jour, la date et le nombre d'événements, hauteur réduite
 - 1.0.92 : vue Mois, sur smartphone chaque tuile affiche l'initiale du membre et le titre tronqué sous l'heure, compteur de journées chargées plus visible
-- 1.0.91 : vue Semaine, les tâches à réaliser du jour s'affichent sous les événements de chaque colonne, en retard incluses sous le jour en cours
 
 ## Installation
 
