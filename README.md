@@ -21,8 +21,8 @@ Application web progressive (PWA) de planification familiale : événements part
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.90 : filtres membres compactés dans tous les menus (chips resserrées, passage à la ligne automatique, ajout réduit à « + »), lecture sans défilement horizontal
 - 1.0.89 : vue Mois, lisibilité sur smartphone (couleur et heure de début des événements affichées, titre masqué sur petits écrans)
-- 1.0.88 : vue Jour, tuiles des pense-bêtes agrandies avec texte complet sur plusieurs lignes
 
 ## Installation
 
