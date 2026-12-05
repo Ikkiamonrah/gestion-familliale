@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.86";
-const NOTES = "Prévisualisation des photos : vignettes cliquables sur les tâches, pense-bêtes et événements, visionneuse plein écran.";
+const CACHE = "planning-famille-1.0.87";
+const NOTES = "Vue Jour : espacement des tuiles d'événements et curseur horaire à l'heure actuelle sur l'événement en cours.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
