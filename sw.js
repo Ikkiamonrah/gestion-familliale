@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.91";
-const NOTES = "Vue Semaine : les tâches à réaliser apparaissent sous les événements de chaque jour, en retard incluses sous le jour en cours.";
+const CACHE = "planning-famille-1.0.92";
+const NOTES = "Vue Mois : sur smartphone, chaque événement affiche l'initiale du membre et son titre tronqué sous l'heure, compteur de journées chargées plus visible.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
