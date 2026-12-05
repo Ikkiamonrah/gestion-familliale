@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.90";
-const NOTES = "Filtres membres : chips compactes, passage à la ligne automatique et ajout réduit à « + », tous les filtres se lisent sans défilement horizontal.";
+const CACHE = "planning-famille-1.0.91";
+const NOTES = "Vue Semaine : les tâches à réaliser apparaissent sous les événements de chaque jour, en retard incluses sous le jour en cours.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
