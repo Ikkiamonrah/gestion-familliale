@@ -20,7 +20,7 @@
 .nowsep b{font-size:10.5px;font-weight:600;color:var(--accent);white-space:nowrap}
 #dayView .rem .body{display:block}
 #dayView .rem .t{flex:1;min-width:0;font-size:14.5px;font-weight:650;white-space:pre-wrap}
-#dayView .rem .m{margin-top:5px}#dayView .wkempty:hover,#weekView .wkempty:hover{filter:brightness(1.15)}#weekView .wkempty{min-height:32px;margin-top:auto;color:#fff;font-weight:600;font-size:11.5px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2))}.btn.add{display:flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px}.mday .dn{cursor:pointer}@media (max-width:480px){nav button{font-size:9.5px}nav button svg{width:17px;height:17px}}
+#dayView .rem .m{margin-top:5px}#dayView .wkempty:hover,#weekView .wkempty:hover{filter:brightness(1.15)}#weekView .wkempty{min-height:32px;margin-top:auto;color:#fff;font-weight:600;font-size:11.5px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2))}#weekView .wkbody .dsec{margin:9px 0 5px;font-size:10px}#weekView .wkbody .task{padding:7px 9px;margin-bottom:6px;gap:8px;border-radius:11px}#weekView .wkbody .task .t{font-size:13px}#weekView .wkbody .task .m{font-size:11px;margin-top:2px}#weekView .wkbody .task .abtn{width:22px;height:22px;border-radius:7px}.btn.add{display:flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px}.mday .dn{cursor:pointer}@media (max-width:480px){nav button{font-size:9.5px}nav button svg{width:17px;height:17px}}
 /* Vue Mois lisible sur smartphone (v1.0.89) : pastille membre + heure de début,
    titre et heure de fin masqués sur petits écrans, bouton + retiré. */
 @media (max-width:639px){
@@ -271,7 +271,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.90";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],KEY="planning-famille-v2",AV="1.0.91";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -826,19 +826,33 @@ fE(TM);
 };
 function rW(mp,T){
 const G=$("grid");G.innerHTML="";
+/* Tâches du jour (v1.0.91) : chaque colonne affiche sous ses événements
+   les tâches à réaliser ce jour ; les tâches en retard n'apparaissent
+   que sous le jour en cours, comme dans la vue Jour. */
+const fTk=t=>F==="tous"||t.membreId===F;
 for(let i=0;i<7;i++){
 const d=D(W,i),ds=I(d),col=ce("div");
 col.className="wkcol"+(ds===T?" today":"");
 const ls=mp[ds]||[];
+const dues=S.tasks.filter(t=>!t.arch&&!t.fait&&t.echeance===ds&&fTk(t))
+.sort((a,b)=>((RK[a.prio||"normale"])-(RK[b.prio||"normale"]))||a.titre.localeCompare(b.titre));
+const retard=(ds===T)?S.tasks.filter(t=>!t.arch&&!t.fait&&t.echeance&&t.echeance<T&&fTk(t))
+.sort((a,b)=>(a.echeance||"").localeCompare(b.echeance||"")):[];
+const tsk=retard.concat(dues);
 let nn='<div class="wkhead"><span class="dn">'+JRS[d.getDay()]+'</span>'
 +'<span class="dd">'+d.getDate()+'/'+(d.getMonth()+1)+'</span></div><div class="wkbody">';
 ls.forEach(o=>{nn+=eC(o,!1);});
+if(tsk.length)nn+='<h3 class="dsec">Tâches</h3>'+tsk.map(t=>'<div class="task">'+tC(t)+'</div>').join("");
 nn+='<button class="wkempty" data-date="'+ds+'">+ Ajouter</button>';
 nn+="</div>";
 col.innerHTML=nn;
 G.appendChild(col);
 }
 bC(G);
+/* Liaison des tâches insérées (v1.0.91) ; le corps des cartes
+   d'événements ne doit pas ouvrir la fenêtre de tâche. */
+bTC(G);
+G.querySelectorAll(".ev .body").forEach(el=>el.onclick=()=>{});
 G.querySelectorAll(".wkempty").forEach(el=>
 el.onclick=()=>oM(null,el.dataset.date));
 }
