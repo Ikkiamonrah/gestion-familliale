@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.88";
-const NOTES = "Vue Jour : tuiles des pense-bêtes agrandies, texte complet sur plusieurs lignes.";
+const CACHE = "planning-famille-1.0.89";
+const NOTES = "Vue Mois : lisibilité sur smartphone, chaque jour affiche la couleur et l'heure de début des événements.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
