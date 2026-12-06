@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.93";
-const NOTES = "Vue Mois : en portrait sur smartphone, cellules compactes affichant le jour, la date et le nombre d'événements de chaque journée.";
+const CACHE = "planning-famille-1.0.94";
+const NOTES = "Vue Mois : en portrait sur smartphone, une pastille ronde sur chaque journée indique le nombre d'événements planifiés.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
