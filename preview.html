@@ -298,7 +298,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.100";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.101";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -1107,7 +1107,23 @@ if(!ev)return;
 ev.excl=(ev.excl||[]);if(!ev.excl.includes(eOcc))ev.excl.push(eOcc);
 sv();cL(MD);R();tS("Occurrence supprimée");
 };
-$("saveBtn").onclick=()=>{
+/* v1.0.101 : premier chevauchement horaire d'un membre sur la période demandée. */
+function cF(mid,da,fi,h1,h2,excl){
+for(const ev of S.events){
+if(ev.id===excl||!ev.heure||!(ev.membres||[]).includes(mid))continue;
+const s=Zp(ev.heure.slice(0,2),10)*60+Zp(ev.heure.slice(3,5)||"0",10);
+const e=ev.hfin?Zp(ev.hfin.slice(0,2),10)*60+Zp(ev.hfin.slice(3,5)||"0",10):s+60;
+const sp=sJ(ev);
+for(const d of oc(ev,D(new H(da+"T12:00"),-(sp-1)),new H(fi+"T12:00"))){
+for(let k=0;k<sp;k++){
+const dj=I(D(new H(d+"T12:00"),k));
+if(dj>=da&&dj<=fi&&h1<e&&s<h2)return{ev,date:dj};
+}
+}
+}
+return null;
+}
+$("saveBtn").onclick=async()=>{
 const titre=$("fTitre").value.trim();
 if(!titre){$("fTitre").focus();return;}
 const date=$(FD).value,fin=$("fFin").value||date;
@@ -1119,6 +1135,18 @@ membres:sMb(),categorie:$("fCat").value,rec:$("fRec").value,jqa:$("fJqa").value,
 pj:pC.f||undefined,
 lieu:$("fLieu").value.trim(),notes:$("fNotes").value.trim()
 };
+/* v1.0.101 : conflit d'horaire pour un membre déjà pris, confirmation non destructive. */
+if(dt.heure){
+const h1=Zp(dt.heure.slice(0,2),10)*60+Zp(dt.heure.slice(3,5)||"0",10);
+const h2=dt.hfin?Zp(dt.hfin.slice(0,2),10)*60+Zp(dt.hfin.slice(3,5)||"0",10):h1+60;
+for(const mid of dt.membres){
+const cf=cF(mid,dt.date,dt.fin||dt.date,h1,h2,eI);
+if(cf){
+if(!(await Cm("Conflit : "+N(mid)+' a déjà « '+cf.ev.titre+' » le '+fD(cf.date)+' à '+cf.ev.heure+". Enregistrer quand même ?",1)))return;
+break;
+}
+}
+}
 /* v1.0.97 : édition d'une occurrence isolée : la date est retirée de la série (excl) et un événement seul est créé à sa place. */
 if(eI&&eOccMode){
 const ev=S.events.find(x=>x.id===eI);
