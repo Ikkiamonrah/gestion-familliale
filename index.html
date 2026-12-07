@@ -20,7 +20,7 @@
 .nowsep b{font-size:10.5px;font-weight:600;color:var(--accent);white-space:nowrap}
 #dayView .rem .body{display:block}
 #dayView .rem .t{flex:1;min-width:0;font-size:14.5px;font-weight:650;white-space:pre-wrap}
-#dayView .rem .m{margin-top:5px}#dayView .wkempty:hover,#weekView .wkempty:hover{filter:brightness(1.15)}#weekView .wkempty{min-height:32px;margin-top:auto;color:#fff;font-weight:600;font-size:11.5px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2))}#weekView .wkbody .dsec{margin:9px 0 5px;font-size:10px}#weekView .wkbody .task{padding:7px 9px;margin-bottom:6px;gap:8px;border-radius:11px}#weekView .wkbody .task .t{font-size:13px}#weekView .wkbody .task .m{font-size:11px;margin-top:2px}#weekView .wkbody .task .abtn{width:22px;height:22px;border-radius:7px}.btn.add{display:flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px}#srchZone input{margin-bottom:0}#srchView .ev{margin-bottom:8px}.mday .dn{cursor:pointer}@media (max-width:480px){nav button{font-size:9.5px}nav button svg{width:17px;height:17px}}
+#dayView .rem .m{margin-top:5px}#dayView .wkempty:hover,#weekView .wkempty:hover{filter:brightness(1.15)}#weekView .wkempty{min-height:32px;margin-top:auto;color:#fff;font-weight:600;font-size:11.5px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2))}#weekView .wkbody .dsec{margin:9px 0 5px;font-size:10px}#weekView .wkbody .task{padding:7px 9px;margin-bottom:6px;gap:8px;border-radius:11px}#weekView .wkbody .task .t{font-size:13px}#weekView .wkbody .task .m{font-size:11px;margin-top:2px}#weekView .wkbody .task .abtn{width:22px;height:22px;border-radius:7px}.btn.add{display:flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px}#srchZone input{margin-bottom:0}#srchView .ev{margin-bottom:8px}#fModRow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#fModRow .tplx{color:var(--muted2);font-size:11px;margin-left:3px}#fModRow .tplx:hover{color:var(--del)}.mday .dn{cursor:pointer}@media (max-width:480px){nav button{font-size:9.5px}nav button svg{width:17px;height:17px}}
 /* Vue Mois sur smartphone portrait (v1.0.89, v1.0.92, refonte v1.0.93, pastille v1.0.94,
    mois abrégé et zéro v1.0.95) : cellule compacte jour + date (3 déc.) + pastille ronde du
    nombre d'événements, zéro inclus ; les tuiles et le compteur +N autres restent rendus
@@ -117,6 +117,7 @@
 <div class=sheet>
 <h3 id=modalTitle>Nouvel événement</h3>
 <div class=fbar id=fbEv></div>
+<div id=fModRow style="display:none"></div>
 <label>Titre</label>
 <input id=fTitre placeholder="Dentiste, Sport" />
 <div class=row2>
@@ -154,6 +155,7 @@
 <textarea id=fNotes rows=4></textarea>
 <div class=actions>
 <button class=del id=delBtn style=display:none>Supprimer la série</button>
+<button type=button class="btn sec sm" id=tplSaveBtn style=display:none>Enregistrer comme modèle</button>
 <div class=spacer></div>
 <button class="btn sec sm" id=cancelBtn>Annuler</button>
 <button class=btn id=saveBtn>Enregistrer</button>
@@ -296,7 +298,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.99";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.100";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -316,6 +318,7 @@ if(old){const o=K.parse(old);S.membres=o.membres||[];S.events=(o.events||[]).map
 }catch(e){}
 if(!Q.isArray(S.tasks))S.tasks=[];
 if(!Q.isArray(S.remarks))S.remarks=[];
+if(!Q.isArray(S.modeles))S.modeles=[];
 S.events.forEach(ev=>{
 if(!Q.isArray(ev.membres))ev.membres=ev.membreId?[ev.membreId]:[];
 delete ev.membreId;
@@ -1022,9 +1025,47 @@ $("fNotes").value=e?(e.notes||""):"";
 $("fRec").value=e?(e.rec||"none"):"none";
 fCh(e?e.membres:(S.membres[0]?[S.membres[0].id]:[]));
 if(e)cs.value=e.categorie;
+/* v1.0.100 : modèles d'événements, appliquables à la création. */
+dV($("tplSaveBtn"),!0);
+tplR();
 $(MD).classList.add("open");
 }
 $("addEventBtnM").onclick=()=>oM(null);
+/* v1.0.100 : modèles d'événements (rangée de chips à la création, enregistrement depuis la fenêtre). */
+function tplR(){
+const r=$("fModRow");
+r.innerHTML=S.modeles.map(m=>'<button type="button" class="chip" data-tp="'+m.id+'">'+E(m.titre||"sans titre")
++'<span class="tplx" data-tx="'+m.id+'" title="Supprimer ce modèle"> ✕</span></button>').join("");
+r.querySelectorAll("[data-tp]").forEach(b=>b.onclick=e=>{
+const m=S.modeles.find(x=>x.id===b.dataset.tp);
+if(!m)return;
+if(e&&e.stopPropagation)e.stopPropagation();
+$("fTitre").value=m.titre||"";
+$("fHeure").value=m.heure||"";
+$("fHfin").value=m.hfin||"";
+$("fCat").value=m.categorie||"Autre";
+$("fRec").value=m.rec||"none";
+$("fLieu").value=m.lieu||"";
+$("fNotes").value=m.notes||"";
+fCh(Q.isArray(m.membres)?m.membres:[]);
+tS("Modèle appliqué : "+(m.titre||"sans titre"));
+});
+r.querySelectorAll("[data-tx]").forEach(b=>b.onclick=e=>{
+if(e&&e.stopPropagation)e.stopPropagation();
+S.modeles=S.modeles.filter(x=>x.id!==b.dataset.tx);
+sv();tplR();dV(r,!eI&&S.modeles.length>0);
+tS("Modèle supprimé");
+});
+dV(r,!eI&&S.modeles.length>0);
+}
+$("tplSaveBtn").onclick=()=>{
+const titre=$("fTitre").value.trim();
+if(!titre){tS("Donnez d'abord un titre à l'événement");$("fTitre").focus();return;}
+S.modeles.push({id:U(),titre,heure:$("fHeure").value,hfin:$("fHfin").value,
+membres:sMb(),categorie:$("fCat").value,rec:$("fRec").value,
+lieu:$("fLieu").value.trim(),notes:$("fNotes").value.trim()});
+sv();tplR();tS("Modèle enregistré");
+};
 function semScroll(){
 if(window.innerWidth>=640)return;
 const t=A.querySelector("#grid .wkcol.today");
@@ -1109,7 +1150,7 @@ A.body.appendChild(a);a.click();
 Cf(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 }
 function pL(){
-return{app:"Planning Famille",version:AV,date:I(new H()),membres:S.membres,events:S.events,tasks:S.tasks,remarks:S.remarks};
+return{app:"Planning Famille",version:AV,date:I(new H()),membres:S.membres,events:S.events,tasks:S.tasks,remarks:S.remarks,modeles:S.modeles};
 }
 $("expJsonBtn").onclick=()=>{
 dl("planning-famille-"+I(new H())+".json",K.stringify(pL(),null,2),AJ);
@@ -1407,6 +1448,8 @@ excl:Q.isArray(v.excl)?v.excl.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)):undefined
 S.tasks=(Q.isArray(dt.tasks)?dt.tasks:[]).map(v=>({id:v.id||U(),titre:v.titre,
 membreId:v.membreId,prio:v.prio||"normale",echeance:v.echeance||"",notes:v.notes||"",pj:v.pj||undefined,fait:!!v.fait,arch:v.arch||!!v.fait}));
 S.remarks=(Q.isArray(dt.remarks)?dt.remarks:[]).map(v=>({id:v.id||U(),texte:v.texte||"",membreId:v.membreId||"",pj:v.pj||undefined,arch:!!v.arch}));
+S.modeles=(Q.isArray(dt.modeles)?dt.modeles:[]).map(v=>({id:v.id||U(),titre:v.titre||"",heure:v.heure||"",hfin:v.hfin||"",
+membres:Q.isArray(v.membres)?v.membres:[],categorie:v.categorie||"Autre",rec:v.rec||"none",lieu:v.lieu||"",notes:v.notes||""}));
 }
 function aR(dt,c,sha){
 nD(dt);
