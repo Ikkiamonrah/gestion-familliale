@@ -246,6 +246,12 @@
 </div>
 <p class=hint id=iaStatus></p>
 <p class=hint>La clé reste sur cet appareil.</p>
+<label>Rappels</label>
+<label class=chk>
+<input type=checkbox id=pfRappels />
+Prévenir la veille et le jour même
+</label>
+<p class=hint>Notifications locales pour les événements et les tâches des deux prochains jours. L'autorisation est demandée à l'activation.</p>
 <label>Export et import</label>
 <div class=setlist id=setList></div>
 <p class=hint>L'import remplace le planning actuel.</p>
@@ -283,7 +289,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.97";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.98";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -349,6 +355,7 @@ sYT();
 rMl();
 iaF();
 ghF();
+rpF();
 $(TS).classList.add("open");
 };
 A.querySelectorAll(QT).forEach(b=>
@@ -1169,6 +1176,49 @@ function iaSv(){iaSC({provider:$("iaProv").value,key:$("iaKey").value.trim()});}
 $("iaProv").onchange=iaSv;
 $("iaKey").onchange=iaSv;
 $("iaSaveBtn").onclick=()=>{iaSv();tS("Clé enregistrée");};
+/* v1.0.98 : rappels par notification locale, la veille et le jour même. */
+const RP="pf-rappels";
+function rC(){try{const c=K.parse(B.getItem(RP));return c&&typeof c==="object"?{on:!!c.on,envoyes:c.envoyes||{}}:{on:!1,envoyes:{}};}catch(e){return{on:!1,envoyes:{}};}}
+function rS(c){try{B.setItem(RP,K.stringify(c));}catch(e){}}
+function rpF(){$("pfRappels").checked=rC().on;}
+$("pfRappels").onchange=async()=>{
+if($("pfRappels").checked){
+if(typeof Notification==="undefined"){tS("Notifications non prises en charge par ce navigateur");$("pfRappels").checked=!1;return;}
+if(Notification.permission!=="granted"&&(await Notification.requestPermission())!=="granted"){tS("Autorisation de notification refusée");$("pfRappels").checked=!1;return;}
+const c=rC();c.on=!0;rS(c);tS("Rappels activés");vR();
+}else{const c=rC();c.on=!1;rS(c);tS("Rappels désactivés");}
+};
+function vR(){
+const c=rC();
+if(!c.on||typeof Notification==="undefined"||Notification.permission!=="granted")return;
+const auj=I(new H()),dem=I(D(new H(),1));
+/* Candidats du jour et du lendemain ; les clés mémorisées qui n'y figurent
+   plus (occurrence passée, élément supprimé) sont purgées. */
+const cand=[];
+S.events.forEach(ev=>{
+const sp=sJ(ev);
+oc(ev,D(new H(),-(sp-1)),D(new H(),1)).forEach(d=>{
+const f=I(D(new H(d+"T12:00"),sp-1));
+const aj=d<=auj&&auj<=f,dm=!aj&&d<=dem&&dem<=f;
+if(!aj&&!dm)return;
+cand.push({k:"ev:"+ev.id+":"+d,t:(aj?"Aujourd'hui : ":"Demain : ")+ev.titre,
+b:(ev.heure?"à "+ev.heure:"")+(ev.lieu?(ev.heure?", ":"")+ev.lieu:"")});
+});
+});
+S.tasks.forEach(t=>{
+if(!t||t.fait||t.arch||!t.echeance||(t.echeance!==auj&&t.echeance!==dem))return;
+cand.push({k:"tk:"+t.id+":"+t.echeance,t:(t.echeance===auj?"Tâche aujourd'hui : ":"Tâche demain : ")+t.titre,
+b:t.membreId?"Pour "+N(t.membreId):""});
+});
+let nv=!1;
+P.keys(c.envoyes).forEach(k=>{if(!cand.some(x=>x.k===k)){delete c.envoyes[k];nv=!0;}});
+cand.forEach(x=>{
+if(c.envoyes[x.k])return;
+c.envoyes[x.k]=!0;nv=!0;
+try{new Notification(x.t,{body:x.b,tag:x.k});}catch(e){}
+});
+if(nv)rS(c);
+}
 async function aiR(c,txt){
 let r,j;
 if(c.provider==="gemini"){
@@ -1355,7 +1405,7 @@ if(!c.auto||!c.token||!gD)return;
 gP2();
 }
 setInterval(gAP,300000);
-A.addEventListener("visibilitychange",()=>{if(!A.hidden)gAP();});
+A.addEventListener("visibilitychange",()=>{if(!A.hidden){gAP();vR();}});
 ghF();
 if(gC().autopull&&gC().token)gP(!0);
 $("footer").innerHTML="<div id='sa'></div>Planning Famille · version "+AV+"<span id='olTx' style='display:none'> · hors ligne</span>";
@@ -1366,6 +1416,7 @@ const oQP=new URLSearchParams(location.search);
 if(oQP.get("vue")==="semaine")$("tabSemaine").click();
 if(oQP.get("ajout")==="evenement")oM(null);
 if(oQP.get("ajout")==="tache")oT(null);
+vR();
 function olUp(){const el=$("olTx");if(el)el.style.display=navigator.onLine?"none":"inline"}
 window.addEventListener("online",()=>{olUp();tS("Connexion rétablie.");if(gC().token)gP(!0)});
 window.addEventListener("offline",()=>{olUp();tS("Connexion perdue. Les saisies restent enregistrées sur cet appareil.")});
