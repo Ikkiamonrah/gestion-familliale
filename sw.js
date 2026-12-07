@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.101";
-const NOTES = "Chevauchements : à l'enregistrement d'un événement horodaté, un membre déjà pris déclenche une demande de confirmation.";
+const CACHE = "planning-famille-1.0.102";
+const NOTES = "Correctifs de la vue Jour : le corps d'une carte d'événement ouvre la fenêtre d'événement et non la fenêtre de tâche ; les pense-bêtes s'affichent de nouveau (conflit de noms corrigé).";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

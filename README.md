@@ -24,8 +24,8 @@ Application web progressive (PWA) de planification familiale : événements part
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.102 : correctifs de la vue Jour, le corps d'une carte d'événement ouvre la fenêtre d'événement et non la fenêtre de tâche, et les pense-bêtes s'affichent de nouveau (conflit de noms corrigé)
 - 1.0.101 : détection de chevauchement d'horaire pour les membres sélectionnés, avec confirmation à l'enregistrement
-- 1.0.100 : modèles d'événements, réutilisables en un appui à la création d'un événement
 
 ## Installation
 
