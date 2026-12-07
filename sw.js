@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.98";
-const NOTES = "Rappels : notification locale la veille et le jour même pour les événements et les tâches, activable dans les Réglages.";
+const CACHE = "planning-famille-1.0.99";
+const NOTES = "Recherche : la loupe en en-tête retrouve les événements, les tâches et les pense-bêtes, titre, lieu, notes et catégorie compris.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
