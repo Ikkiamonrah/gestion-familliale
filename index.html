@@ -136,6 +136,13 @@
 </select></div>
 <div><label>Série jusqu'au (optionnel)</label><input type=date id=fJqa /></div>
 </div>
+<div id=occZone style="display:none;margin:2px 0 10px">
+<div id=occInfo style="font-size:12px;color:var(--muted);margin-bottom:6px"></div>
+<div class=row2>
+<div><button type=button class="btn sec sm" id=occEditBtn>Modifier cette occurrence</button></div>
+<div><button type=button class=del id=occDelBtn>Supprimer cette occurrence</button></div>
+</div>
+</div>
 <label>Notes (optionnel)</label>
 <textarea id=fNotes rows=4></textarea>
 <div class=actions>
@@ -276,7 +283,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.96";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.97";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -310,7 +317,7 @@ S.membres=[
 let gD=!1;
 const sv=()=>{gD=!0;try{B.setItem(KEY,K.stringify(S));}catch(e){}};
 if(S.tasks.some(t=>t.fait&&!t.arch)){S.tasks.forEach(t=>{if(t.fait&&!t.arch)t.arch=!0;});sv();}
-let W=lun(new H()),M=new H(),J=new H(),V="jour",F="tous",eI=null;
+let W=lun(new H()),M=new H(),J=new H(),V="jour",F="tous",eI=null,eOcc=null,eOccMode=!1;
 const $=id=>A.getElementById(id),ce=t=>cN(t),cL=id=>$(id).classList.remove("open");
 const bD=id=>e=>{if(e.target===$(id))cL(id);};
 const dV=(el,on)=>{el.style.display=on?"":"none";};
@@ -526,7 +533,8 @@ mT=d.getDay()===sA.getDay()&&wk%2===0;
 else if(ev.rec==="mensuel")mT=d.getDate()===sA.getDate();
 /* v1.0.96 : récurrence annuelle (anniversaires, rendez-vous fixes de l'année). */
 else if(ev.rec==="annuel")mT=d.getDate()===sA.getDate()&&d.getMonth()===sA.getMonth();
-if(mT&&I(d)>=ev.date)ot.push(I(d));
+/* v1.0.97 : les dates exclues (exceptions de récurrence) ne génèrent pas d'occurrence. */
+if(mT&&I(d)>=ev.date&&!(ev.excl||[]).includes(I(d)))ot.push(I(d));
 d=D(d,1);
 }
 return ot;
@@ -553,12 +561,14 @@ return mp;
 }
 function eC(o,cP){
 const ev=o.ev,mb=ev.membres||[],rTx=ev.rec&&ev.rec!=="none"?' <span class="rec">↻</span>':"";
+/* v1.0.97 : data-occ porte la date de début de l'occurrence cliquée (les cartes d'un même événement multi-jours partagent la même). */
+const occTx=ev.rec&&ev.rec!=="none"?' data-occ="'+I(D(new H(o.date+"T12:00"),-(o.k||0)))+'"':"";
 if(cP){
-return'<button class="mev" data-id="'+ev.id+'">'+mb.map(dSi).join("")
+return'<button class="mev" data-id="'+ev.id+'"'+occTx+'>'+mb.map(dSi).join("")
 +(ev.heure?'<span class="hh">'+E(ev.heure)+'<span class="hf">'+(ev.hfin?" \u2013 "+E(ev.hfin):"")+'</span></span>':"")
 +'<span class="mt">'+(o.span>1?'↦ ':'')+fx(ev.titre)+'</span></button>';
 }
-return'<button class="ev" data-id="'+ev.id+'" style="border-left-color:'+(mb.length?C(mb[0]):"#64748b")+'">'
+return'<button class="ev" data-id="'+ev.id+'"'+occTx+' style="border-left-color:'+(mb.length?C(mb[0]):"#64748b")+'">'
 +'<div class="time">'+(ev.heure?E(ev.heure)+(ev.hfin?" \u2013 "+E(ev.hfin):""):"")+'</div>'
 +'<div class="body"><div class="et">'+fx(ev.titre)+rTx+pjC(ev.pj)+'<span class="cat">'+E(ev.categorie)+'</span></div>'
 +'<div class="em">'+mb.map(id=>N(id)).join(", ")+(ev.lieu?" · "+fx(ev.lieu):"")
@@ -566,7 +576,7 @@ return'<button class="ev" data-id="'+ev.id+'" style="border-left-color:'+(mb.len
 +(ev.jqa&&ev.rec!=="none"?" · série jusqu'au "+fD(ev.jqa):"")+'</div>'+pjI(ev.pj)+'</div></button>';
 }
 function bC(rt){
-rt.querySelectorAll(".ev, .mev").forEach(b=>b.onclick=()=>oM(b.dataset.id));
+rt.querySelectorAll(".ev, .mev").forEach(b=>b.onclick=()=>oM(b.dataset.id,null,b.dataset.occ));
 bP(rt);
 }
 function R(){
@@ -913,16 +923,30 @@ const ids=Q.from($("fMembresChips").querySelectorAll(".chip.on")).map(b=>b.datas
 if(!ids.length&&S.membres.length)ids.push(S.membres[0].id);
 return ids;
 }
-function oM(id,pD){
+function oM(id,pD,occ){
 eI=id||null;
+eOcc=null;eOccMode=!1;
 $("modalTitle").textContent=id?"Modifier l'événement":"Nouvel événement";
 dV($("delBtn"),id);
 const cs=$("fCat");cs.innerHTML="";
 CTS.forEach(c=>{const o=ce("option");o.value=c;o.textContent=c;cs.appendChild(o);});
 const e=id?S.events.find(x=>x.id===id):null;
+/* v1.0.97 : une occurrence récurrente est ouverte via data-occ ; eO mémorise sa date de début. */
+let eO=null;
+if(e&&occ&&e.rec&&e.rec!=="none"&&occ!==e.date)eO=occ;
+eOcc=eO;
+if(eO){
+const sp=sJ(e);
+$("fDate").value=eO;
+$("fFin").value=I(D(new H(eO+"T12:00"),sp-1));
+$("occInfo").textContent="Occurrence du "+fD(eO)+" · les autres occurrences de la série ne seront pas modifiées.";
+dV($("occZone"),!0);
+}else dV($("occZone"),!1);
 $("fTitre").value=e?e.titre:"";
+if(!eO){
 $(FD).value=e?e.date:(pD||I(new H()));
 $("fFin").value=e?(e.fin||e.date):(pD||$(FD).value);
+}
 $("fHeure").value=e?(e.heure||""):"";
 $("fHfin").value=e?(e.hfin||""):"";
 $("fJqa").value=e?(e.jqa||""):"";
@@ -959,6 +983,23 @@ if(!(await Cm("Supprimer cet événement et toutes ses récurrences ?",1)))retur
 S.events=S.events.filter(e=>e.id!==eI);
 sv();cL(MD);R();
 };
+/* v1.0.97 : actions propres à l'occurrence ouverte (data-occ). */
+$("occEditBtn").onclick=()=>{
+if(!eOcc||!eI)return;
+eOccMode=!0;
+$("fRec").value="none";
+$("fJqa").value="";
+$("modalTitle").textContent="Modifier cette occurrence";
+dV($("occZone"),!1);
+};
+$("occDelBtn").onclick=async()=>{
+if(!eOcc||!eI)return;
+if(!(await Cm("Supprimer uniquement cette occurrence du "+fD(eOcc)+" ? La série est conservée.",1)))return;
+const ev=S.events.find(x=>x.id===eI);
+if(!ev)return;
+ev.excl=(ev.excl||[]);if(!ev.excl.includes(eOcc))ev.excl.push(eOcc);
+sv();cL(MD);R();tS("Occurrence supprimée");
+};
 $("saveBtn").onclick=()=>{
 const titre=$("fTitre").value.trim();
 if(!titre){$("fTitre").focus();return;}
@@ -971,6 +1012,13 @@ membres:sMb(),categorie:$("fCat").value,rec:$("fRec").value,jqa:$("fJqa").value,
 pj:pC.f||undefined,
 lieu:$("fLieu").value.trim(),notes:$("fNotes").value.trim()
 };
+/* v1.0.97 : édition d'une occurrence isolée : la date est retirée de la série (excl) et un événement seul est créé à sa place. */
+if(eI&&eOccMode){
+const ev=S.events.find(x=>x.id===eI);
+if(ev){ev.excl=(ev.excl||[]);if(!ev.excl.includes(eOcc))ev.excl.push(eOcc);}
+S.events.push({id:U(),...dt});
+fE(MD);return;
+}
 if(eI)S.events=S.events.map(e=>e.id===eI?{...e,...dt}:e);
 else S.events.push({id:U(),...dt});
 fE(MD);
@@ -1075,6 +1123,10 @@ else if(ev.rec==="2sem")L.push("RRULE:FREQ=WEEKLY;INTERVAL=2");
 else if(ev.rec==="mensuel")L.push("RRULE:FREQ=MONTHLY;BYMONTHDAY="+Zp(ev.date.slice(8,10),10));
 else if(ev.rec==="annuel")L.push("RRULE:FREQ=YEARLY;BYMONTH="+Zp(ev.date.slice(5,7),10)+";BYMONTHDAY="+Zp(ev.date.slice(8,10),10));
 if(ev.jqa&&ev.rec!=="none")L[L.length-1]+=";UNTIL="+ev.jqa.replace(/-/g,"")+"T235959";
+/* v1.0.97 : les exceptions de récurrence sont exportées en EXDATE. */
+if(ev.rec!=="none"&&(ev.excl||[]).length)L.push(ev.heure
+?"EXDATE:"+ev.excl.map(x=>icsDT(x,ev.heure)).join(",")
+:"EXDATE;VALUE=DATE:"+ev.excl.map(icsD).join(","));
 L.push("END:VEVENT");
 });
 L.push("END:VCALENDAR");
@@ -1241,7 +1293,8 @@ const mb=dt.membres,ev=dt.events;
 if(!Q.isArray(mb)||!Q.isArray(ev))throw new Error("format invalide");
 S.membres=mb.map(m=>({id:m.id||U(),nom:m.nom||"?",couleur:m.couleur||"#64748b"}));
 S.events=ev.map(v=>({id:v.id||U(),titre:v.titre,date:v.date,heure:v.heure||"",hfin:v.hfin||"",
-membres:Q.isArray(v.membres)?v.membres:(v.membreId?[v.membreId]:[]),fin:v.fin||v.date||"",categorie:v.categorie||"Autre",rec:v.rec||"none",jqa:v.jqa||"",lieu:v.lieu||"",notes:v.notes||"",pj:v.pj||undefined}));
+membres:Q.isArray(v.membres)?v.membres:(v.membreId?[v.membreId]:[]),fin:v.fin||v.date||"",categorie:v.categorie||"Autre",rec:v.rec||"none",jqa:v.jqa||"",lieu:v.lieu||"",notes:v.notes||"",pj:v.pj||undefined,
+excl:Q.isArray(v.excl)?v.excl.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)):undefined}));
 S.tasks=(Q.isArray(dt.tasks)?dt.tasks:[]).map(v=>({id:v.id||U(),titre:v.titre,
 membreId:v.membreId,prio:v.prio||"normale",echeance:v.echeance||"",notes:v.notes||"",pj:v.pj||undefined,fait:!!v.fait,arch:v.arch||!!v.fait}));
 S.remarks=(Q.isArray(dt.remarks)?dt.remarks:[]).map(v=>({id:v.id||U(),texte:v.texte||"",membreId:v.membreId||"",pj:v.pj||undefined,arch:!!v.arch}));
