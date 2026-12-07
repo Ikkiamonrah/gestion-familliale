@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.100";
-const NOTES = "Modèles d'événements : enregistrez un événement comme modèle et réutilisez-le à la création, dates non comprises.";
+const CACHE = "planning-famille-1.0.101";
+const NOTES = "Chevauchements : à l'enregistrement d'un événement horodaté, un membre déjà pris déclenche une demande de confirmation.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
