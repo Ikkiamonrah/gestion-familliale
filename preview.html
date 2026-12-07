@@ -20,7 +20,7 @@
 .nowsep b{font-size:10.5px;font-weight:600;color:var(--accent);white-space:nowrap}
 #dayView .rem .body{display:block}
 #dayView .rem .t{flex:1;min-width:0;font-size:14.5px;font-weight:650;white-space:pre-wrap}
-#dayView .rem .m{margin-top:5px}#dayView .wkempty:hover,#weekView .wkempty:hover{filter:brightness(1.15)}#weekView .wkempty{min-height:32px;margin-top:auto;color:#fff;font-weight:600;font-size:11.5px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2))}#weekView .wkbody .dsec{margin:9px 0 5px;font-size:10px}#weekView .wkbody .task{padding:7px 9px;margin-bottom:6px;gap:8px;border-radius:11px}#weekView .wkbody .task .t{font-size:13px}#weekView .wkbody .task .m{font-size:11px;margin-top:2px}#weekView .wkbody .task .abtn{width:22px;height:22px;border-radius:7px}.btn.add{display:flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px}.mday .dn{cursor:pointer}@media (max-width:480px){nav button{font-size:9.5px}nav button svg{width:17px;height:17px}}
+#dayView .rem .m{margin-top:5px}#dayView .wkempty:hover,#weekView .wkempty:hover{filter:brightness(1.15)}#weekView .wkempty{min-height:32px;margin-top:auto;color:#fff;font-weight:600;font-size:11.5px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2))}#weekView .wkbody .dsec{margin:9px 0 5px;font-size:10px}#weekView .wkbody .task{padding:7px 9px;margin-bottom:6px;gap:8px;border-radius:11px}#weekView .wkbody .task .t{font-size:13px}#weekView .wkbody .task .m{font-size:11px;margin-top:2px}#weekView .wkbody .task .abtn{width:22px;height:22px;border-radius:7px}.btn.add{display:flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px}#srchZone input{margin-bottom:0}#srchView .ev{margin-bottom:8px}.mday .dn{cursor:pointer}@media (max-width:480px){nav button{font-size:9.5px}nav button svg{width:17px;height:17px}}
 /* Vue Mois sur smartphone portrait (v1.0.89, v1.0.92, refonte v1.0.93, pastille v1.0.94,
    mois abrégé et zéro v1.0.95) : cellule compacte jour + date (3 déc.) + pastille ronde du
    nombre d'événements, zéro inclus ; les tuiles et le compteur +N autres restent rendus
@@ -43,12 +43,18 @@
 <svg class=logo viewBox="0 0 64 64"><rect x=12 y=16 width=40 height=8 rx=4 fill=#fff/><path d="M19 33h26M19 40h26M19 47h16" stroke=#fff stroke-width=3 stroke-linecap="round"/></svg>
 <h1>Planning Famille</h1>
 <div class=spacer></div>
+<button class="btn sec" id=srchBtn title="Rechercher" aria-label="Rechercher">
+<svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 style="width:15px;height:15px"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+</button>
 <button class="btn sec" id=setBtn title="Réglages" aria-label="Réglages">
 <svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 style="width:15px;height:15px"><circle cx=12 cy=12 r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.33 1.88l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.88-.33 1.7 1.7 0 00-1 1.56V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1.1-1.56 1.7 1.7 0 00-1.88.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.33-1.88 1.7 1.7 0 00-1.56-1H3a2 2 0 110-4h.09a1.7 1.7 0 001.56-1.1 1.7 1.7 0 00-.33-1.88l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.88.33h0a1.7 1.7 0 001-1.56V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.56 1.7 1.7 0 001.88-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.33 1.88v0a1.7 1.7 0 001.56 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/></svg>
 </button>
 </header>
 <div class=wrap>
 <div class=statline id=stats></div>
+<div id=srchZone style="display:none;margin-bottom:12px">
+<input type=search id=srchInp placeholder="Rechercher un événement, une tâche, un pense-bête…" />
+</div>
 <div class=navrow>
 <button class="btn sec sm" id=prevBtn>←</button>
 <span class=lbl id=periodLbl></span>
@@ -56,6 +62,7 @@
 <button class="btn sec sm" id=nextBtn>→</button>
 </div>
 <div class=chips id=chips></div>
+<div id=srchView style=display:none></div>
 <div id=weekView><div class=weekgrid id=grid></div></div>
 <div id=monthView style=display:none>
 <div class=monthgrid id=mhead></div>
@@ -289,7 +296,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.98";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.99";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -323,7 +330,7 @@ S.membres=[
 let gD=!1;
 const sv=()=>{gD=!0;try{B.setItem(KEY,K.stringify(S));}catch(e){}};
 if(S.tasks.some(t=>t.fait&&!t.arch)){S.tasks.forEach(t=>{if(t.fait&&!t.arch)t.arch=!0;});sv();}
-let W=lun(new H()),M=new H(),J=new H(),V="jour",F="tous",eI=null,eOcc=null,eOccMode=!1;
+let W=lun(new H()),M=new H(),J=new H(),V="jour",F="tous",eI=null,eOcc=null,eOccMode=!1,q="",srchOpen=!1;
 const $=id=>A.getElementById(id),ce=t=>cN(t),cL=id=>$(id).classList.remove("open");
 const bD=id=>e=>{if(e.target===$(id))cL(id);};
 const dV=(el,on)=>{el.style.display=on?"":"none";};
@@ -350,6 +357,14 @@ B.setItem("pf-theme",v);
 aTh();
 sYT();
 }
+/* v1.0.99 : bascule de la recherche, saisie et fermeture par Échap. */
+$("srchBtn").onclick=()=>{
+srchOpen=!srchOpen;
+dV($("srchZone"),srchOpen);
+if(srchOpen){$("srchInp").focus();R();}
+else{q="";$("srchInp").value="";R();}
+};
+$("srchInp").oninput=()=>{q=$("srchInp").value.trim();R();};
 $("setBtn").onclick=()=>{
 sYT();
 rMl();
@@ -518,7 +533,8 @@ function cmO(mg,dg){return new Promise(r=>{cmR=r;$("cmMsg").textContent=mg;$("cm
 function cmC(v){$("cmSheet").classList.remove("open");if(cmF){cmF.focus();cmF=null}if(cmR){const r=cmR;cmR=null;r(v)}}
 $("cmNon").onclick=()=>cmC(false);
 $("cmOui").onclick=()=>cmC(true);
-A.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("lb").classList.contains("open")){lbC();return}if($("cmSheet").classList.contains("open")){cmC(false);return}if($("mAdd").classList.contains("open")){mbAskClose(false);return}if([TS,MD,RM,TM].some(id=>$(id).classList.contains("open"))){cL(TS);cL(MD);cL(RM);cL(TM);R()}});
+A.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("lb").classList.contains("open")){lbC();return}if($("cmSheet").classList.contains("open")){cmC(false);return}if($("mAdd").classList.contains("open")){mbAskClose(false);return}if([TS,MD,RM,TM].some(id=>$(id).classList.contains("open"))){cL(TS);cL(MD);cL(RM);cL(TM);R();return}
+if(srchOpen){srchOpen=!1;dV($("srchZone"),!1);q="";$("srchInp").value="";R()}});
 function oc(ev,fr,to){
 const ot=[];
 if(!ev.rec||ev.rec==="none"){
@@ -586,9 +602,50 @@ function bC(rt){
 rt.querySelectorAll(".ev, .mev").forEach(b=>b.onclick=()=>oM(b.dataset.id,null,b.dataset.occ));
 bP(rt);
 }
+/* v1.0.99 : recherche globale sur les événements, les tâches et les pense-bêtes. */
+function gQ(qx){
+const s=qx.toLowerCase();
+return{
+ev:S.events.filter(e=>(e.titre+" "+(e.lieu||"")+" "+(e.notes||"")+" "+(e.categorie||"")).toLowerCase().includes(s)),
+tk:S.tasks.filter(t=>!t.arch&&(t.titre+" "+(t.notes||"")).toLowerCase().includes(s)),
+rm:S.remarks.filter(r=>!r.arch&&(r.texte||"").toLowerCase().includes(s))
+};
+}
+function rG(qx){
+const gx=gQ(qx),v=$("srchView");
+let nn="";
+if(!gx.ev.length&&!gx.tk.length&&!gx.rm.length)
+nn='<p class="empty big">Aucun résultat pour « '+E(qx)+' ».</p>';
+if(gx.ev.length)nn+='<h3 class="dsec">Événements</h3>'+gx.ev.map(e=>
+'<button class="ev" data-sid="'+e.id+'" style="border-left-color:'+((e.membres||[]).length?C(e.membres[0]):"#64748b")+'">'
++'<div class="body"><div class="et">'+fx(e.titre)+(e.rec&&e.rec!=="none"?' <span class="rec">↻</span>':"")
++'<span class="cat">'+E(e.categorie)+'</span></div>'
++'<div class="em">'+(e.membres||[]).map(id=>N(id)).join(", ")+" · "+fD(e.date)
++(e.fin&&e.fin>e.date?" → "+fD(e.fin):"")+(e.heure?" · "+E(e.heure):"")+(e.lieu?" · "+fx(e.lieu):"")
++'</div></div></button>').join("");
+if(gx.tk.length)nn+='<h3 class="dsec">Tâches</h3>'+gx.tk.map(t=>
+'<button class="ev" data-stid="'+t.id+'" style="border-left-color:'+C(t.membreId)+'">'
++'<div class="body"><div class="et">'+fx(t.titre)+'<span class="prio '+(t.prio||"normale")+'">'+(t.prio||"normale")+'</span></div>'
++'<div class="em">'+E(N(t.membreId))+(t.echeance?" · échéance "+fD(t.echeance):"")+'</div></div></button>').join("");
+if(gx.rm.length)nn+='<h3 class="dsec">Pense-bêtes</h3>'+gx.rm.map(r=>
+'<button class="ev" data-srid="'+r.id+'" style="border-left-color:'+C(r.membreId)+'">'
++'<div class="body"><div class="et">'+fx(r.texte)+'</div>'
++'<div class="em">'+(r.membreId?E(N(r.membreId)):"Tous")+'</div></div></button>').join("");
+v.innerHTML=nn;
+v.querySelectorAll("[data-sid]").forEach(b=>b.onclick=()=>oM(b.dataset.sid));
+v.querySelectorAll("[data-stid]").forEach(b=>b.onclick=()=>oT(b.dataset.stid));
+v.querySelectorAll("[data-srid]").forEach(b=>b.onclick=()=>oR(b.dataset.srid));
+}
 function R(){
-const T=I(new H()),iW=V==="semaine",iT=V==="taches",iD=V==="jour",iR=V==="remarques",iA=V==="ai",iAr=V==="archive",iC=iW||V==="mois"||iD,fr=iW?W:iD?J:new H(M.getFullYear(),M.getMonth(),1),to=iW?D(W,6):iD?J:new H(M.getFullYear(),M.getMonth()+1,0),mp=iC?eP(fr,to):{},nbP=P.values(mp).reduce((n,l)=>n+l.length,0),tO=S.tasks.filter(t=>!t.fait&&!t.arch).length;
-if(iT){
+const T=I(new H()),iW=V==="semaine",iT=V==="taches",iD=V==="jour",iR=V==="remarques",iA=V==="ai",iAr=V==="archive",iS=q.length>=2,iC=(iW||V==="mois"||iD)&&!iS,fr=iW?W:iD?J:new H(M.getFullYear(),M.getMonth(),1),to=iW?D(W,6):iD?J:new H(M.getFullYear(),M.getMonth()+1,0),mp=iC?eP(fr,to):{},nbP=P.values(mp).reduce((n,l)=>n+l.length,0),tO=S.tasks.filter(t=>!t.fait&&!t.arch).length;
+if(iS){
+const gx=gQ(q);
+$(ST2).innerHTML=
+sb(gx.ev.length,"événements")+
+sb(gx.tk.length,"tâches")+
+sb(gx.rm.length,"pense-bêtes");
+$(PL).textContent="Recherche";
+}else if(iT){
 $(ST2).innerHTML=
 sb(tO,"à faire")+
 sb(S.membres.length,"membres");
@@ -639,15 +696,16 @@ const dCp=ce("button");
 dCp.className="chip";dCp.textContent="+";dCp.title="Ajouter un membre";
 dCp.onclick=async()=>{if(await aMb())R();};
 ch.appendChild(dCp);
-dV(ch,!(iA||iAr));
-dV($("weekView"),iW);
-dV($("monthView"),V==="mois");
-dV($("tasksView"),iT);
-dV($("dayView"),iD);
-dV($("remarksView"),iR);
-dV($("aiView"),iA);
-dV($("archiveView"),iAr);
-dV(A.querySelector(".navrow"),!(iT||iR||iA||iAr));
+dV(ch,!(iA||iAr||iS));
+dV($("weekView"),iW&&!iS);
+dV($("monthView"),V==="mois"&&!iS);
+dV($("tasksView"),iT&&!iS);
+dV($("dayView"),iD&&!iS);
+dV($("remarksView"),iR&&!iS);
+dV($("aiView"),iA&&!iS);
+dV($("archiveView"),iAr&&!iS);
+dV($("srchView"),iS);
+dV(A.querySelector(".navrow"),!(iT||iR||iA||iAr||iS));
 $("tabSemaine").classList.toggle("act",iW);
 $("tabMois").classList.toggle("act",V==="mois");
 $("tabJour").classList.toggle("act",iD);
@@ -655,7 +713,8 @@ $("tabTaches").classList.toggle("act",iT);
 $("tabRemarques").classList.toggle("act",iR);
 $("tabIA").classList.toggle("act",iA);
 $("tabArchive").classList.toggle("act",iAr);
-if(iT)rT();
+if(iS)rG(q);
+else if(iT)rT();
 else if(iR)rR();
 else if(iA)rA();
 else if(iAr)rAr();
