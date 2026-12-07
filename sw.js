@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.99";
-const NOTES = "Recherche : la loupe en en-tête retrouve les événements, les tâches et les pense-bêtes, titre, lieu, notes et catégorie compris.";
+const CACHE = "planning-famille-1.0.100";
+const NOTES = "Modèles d'événements : enregistrez un événement comme modèle et réutilisez-le à la création, dates non comprises.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

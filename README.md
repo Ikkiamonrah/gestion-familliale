@@ -10,6 +10,7 @@ Application web progressive (PWA) de planification familiale : événements part
 - Événements : titre, date de début, date de fin (événements sur plusieurs jours), heure, plusieurs membres par événement, catégorie, lieu et notes, avec mise en forme (gras, italique, souligné, listes, texte barré)
 - Récurrences : aucune, chaque semaine, toutes les deux semaines, chaque mois, chaque année (anniversaires et rendez-vous fixes), avec possibilité de modifier ou de supprimer une occurrence isolée sans toucher au reste de la série
 - Recherche globale depuis la loupe en en-tête : événements, tâches et pense-bêtes retrouvés par titre, lieu, notes ou catégorie, résultats cliquables
+- Modèles d'événements : enregistrez un événement comme modèle depuis sa fenêtre, puis appliquez-le en un appui à la création (titre, heures, membres, catégorie, récurrence, lieu et notes, sans les dates)
 - Membres avec pastille de couleur : ajout, renommage et suppression depuis les Réglages
 - Tâches (titre, membre, priorité, échéance, notes) cochables en un appui, et pense-bêtes (texte, date, membre), avec statistiques
 - Archive des tâches soldées et des pense-bêtes pris en compte, restauration en un appui
@@ -22,8 +23,8 @@ Application web progressive (PWA) de planification familiale : événements part
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.100 : modèles d'événements, réutilisables en un appui à la création d'un événement
 - 1.0.99 : recherche globale des événements, tâches et pense-bêtes depuis la loupe en en-tête
-- 1.0.98 : rappels par notification locale, la veille et le jour même des événements et des tâches
 
 ## Installation
 
