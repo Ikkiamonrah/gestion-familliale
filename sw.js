@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.0.97";
-const NOTES = "Récurrences : une occurrence isolée peut être modifiée ou supprimée sans toucher au reste de la série.";
+const CACHE = "planning-famille-1.0.98";
+const NOTES = "Rappels : notification locale la veille et le jour même pour les événements et les tâches, activable dans les Réglages.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
