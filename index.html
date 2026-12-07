@@ -132,6 +132,7 @@
 <option value=hebdo>Chaque semaine</option>
 <option value=2sem>Toutes les 2 semaines</option>
 <option value=mensuel>Chaque mois</option>
+<option value=annuel>Chaque année (anniversaire)</option>
 </select></div>
 <div><label>Série jusqu'au (optionnel)</label><input type=date id=fJqa /></div>
 </div>
@@ -275,7 +276,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.95";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.96";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -523,6 +524,8 @@ const wk=O.floor((lun(d).getTime()-lun(sA).getTime()) / (7*24*3600*1000));
 mT=d.getDay()===sA.getDay()&&wk%2===0;
 }
 else if(ev.rec==="mensuel")mT=d.getDate()===sA.getDate();
+/* v1.0.96 : récurrence annuelle (anniversaires, rendez-vous fixes de l'année). */
+else if(ev.rec==="annuel")mT=d.getDate()===sA.getDate()&&d.getMonth()===sA.getMonth();
 if(mT&&I(d)>=ev.date)ot.push(I(d));
 d=D(d,1);
 }
@@ -1070,6 +1073,7 @@ L.push("DESCRIPTION:"+iE(dE.join("\n")));
 if(ev.rec==="hebdo")L.push("RRULE:FREQ=WEEKLY");
 else if(ev.rec==="2sem")L.push("RRULE:FREQ=WEEKLY;INTERVAL=2");
 else if(ev.rec==="mensuel")L.push("RRULE:FREQ=MONTHLY;BYMONTHDAY="+Zp(ev.date.slice(8,10),10));
+else if(ev.rec==="annuel")L.push("RRULE:FREQ=YEARLY;BYMONTH="+Zp(ev.date.slice(5,7),10)+";BYMONTHDAY="+Zp(ev.date.slice(8,10),10));
 if(ev.jqa&&ev.rec!=="none")L[L.length-1]+=";UNTIL="+ev.jqa.replace(/-/g,"")+"T235959";
 L.push("END:VEVENT");
 });
