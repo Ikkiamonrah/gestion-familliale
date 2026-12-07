@@ -18,7 +18,7 @@ Application web progressive (PWA) de planification familiale : événements part
 - Photos et pièces jointes sur les événements, les tâches et les pense-bêtes : photo compressée ou fichier (300 Ko maximum), vignette de prévisualisation sur les cartes, visionneuse plein écran ouverte d'un appui sur la photo
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur le planning et les tâches, contexte des deux semaines à venir joint à chaque question, clé API stockée uniquement sur l'appareil
 - Réglages : thème sombre, clair ou système, gestion des membres, rappels par notification locale la veille et le jour même, export JSON, CSV et calendrier (.ics), import JSON, synchronisation GitHub, réinitialisation
-- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, bandeau de mise à jour avec bouton Recharger
+- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap
 
 ## Historique des mises à jour
 
@@ -34,8 +34,9 @@ Seules les deux dernières mises à jour sont conservées ici pour simplifier la
 
 ## Sauvegarde des données
 
+- Les données sont enregistrées dans le stockage local du navigateur, par appareil ; l'application fonctionne intégralement hors ligne.
 - Export de la sauvegarde en JSON, en CSV et en calendrier (.ics), import JSON après confirmation, depuis les Réglages.
-- Synchronisation GitHub : envoi et récupération manuels, récupération automatique à l'ouverture, jeton stocké uniquement sur l'appareil.
+- Synchronisation GitHub : envoi et récupération manuels, récupération automatique à l'ouverture, sauvegarde automatique toutes les 5 minutes, jeton stocké uniquement sur l'appareil.
 - Pensez à exporter régulièrement une sauvegarde JSON depuis les Réglages.
 
 ## Structure du dépôt
