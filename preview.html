@@ -298,7 +298,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.101";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.0.102";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal";
@@ -853,6 +853,8 @@ const v=$("dayView");
 v.innerHTML=h;
 bC(v);
 bTC(v);
+/* v1.0.102 : le corps des cartes d'événements ne doit pas ouvrir la fenêtre de tâche (miroir de rW). */
+v.querySelectorAll(".ev .body").forEach(el=>el.onclick=()=>{});
 v.querySelectorAll('[data-act="ev"]').forEach(b=>b.onclick=()=>oM(null,ds));
 v.querySelectorAll('[data-act="task"]').forEach(b=>b.onclick=()=>oT(null,ds));
 v.querySelectorAll(".rem .body").forEach(el=>el.onclick=()=>oR(el.parentElement.dataset.r));
@@ -1306,18 +1308,20 @@ $("iaKey").onchange=iaSv;
 $("iaSaveBtn").onclick=()=>{iaSv();tS("Clé enregistrée");};
 /* v1.0.98 : rappels par notification locale, la veille et le jour même. */
 const RP="pf-rappels";
-function rC(){try{const c=K.parse(B.getItem(RP));return c&&typeof c==="object"?{on:!!c.on,envoyes:c.envoyes||{}}:{on:!1,envoyes:{}};}catch(e){return{on:!1,envoyes:{}};}}
+/* v1.0.102 : la lecture des rappels s'appelle rRp ; la fonction rC (cartes
+   pense-bête) était écrasée par cette déclaration depuis la 1.0.98. */
+function rRp(){try{const c=K.parse(B.getItem(RP));return c&&typeof c==="object"?{on:!!c.on,envoyes:c.envoyes||{}}:{on:!1,envoyes:{}};}catch(e){return{on:!1,envoyes:{}};}}
 function rS(c){try{B.setItem(RP,K.stringify(c));}catch(e){}}
-function rpF(){$("pfRappels").checked=rC().on;}
+function rpF(){$("pfRappels").checked=rRp().on;}
 $("pfRappels").onchange=async()=>{
 if($("pfRappels").checked){
 if(typeof Notification==="undefined"){tS("Notifications non prises en charge par ce navigateur");$("pfRappels").checked=!1;return;}
 if(Notification.permission!=="granted"&&(await Notification.requestPermission())!=="granted"){tS("Autorisation de notification refusée");$("pfRappels").checked=!1;return;}
-const c=rC();c.on=!0;rS(c);tS("Rappels activés");vR();
-}else{const c=rC();c.on=!1;rS(c);tS("Rappels désactivés");}
+const c=rRp();c.on=!0;rS(c);tS("Rappels activés");vR();
+}else{const c=rRp();c.on=!1;rS(c);tS("Rappels désactivés");}
 };
 function vR(){
-const c=rC();
+const c=rRp();
 if(!c.on||typeof Notification==="undefined"||Notification.permission!=="granted")return;
 const auj=I(new H()),dem=I(D(new H(),1));
 /* Candidats du jour et du lendemain ; les clés mémorisées qui n'y figurent
