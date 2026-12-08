@@ -17,15 +17,15 @@ Application web progressive (PWA) de planification familiale : événements part
 - Archive des tâches soldées et des pense-bêtes pris en compte, restauration en un appui
 - Photos et pièces jointes sur les événements, les tâches et les pense-bêtes : photo compressée ou fichier (300 Ko maximum), vignette de prévisualisation sur les cartes, visionneuse plein écran ouverte d'un appui sur la photo
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur le planning et les tâches, contexte des deux semaines à venir joint à chaque question, clé API stockée uniquement sur l'appareil
-- Réglages : thème sombre, clair ou système, gestion des membres, rappels par notification locale la veille et le jour même, export JSON, CSV et calendrier (.ics), import JSON, synchronisation GitHub, réinitialisation
+- Réglages : thème sombre, clair ou système (sombre par défaut au premier lancement), gestion des membres, rappels par notification locale la veille et le jour même, export JSON, CSV et calendrier (.ics), import JSON, synchronisation GitHub, réinitialisation
 - Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap
 
 ## Historique des mises à jour
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.1 : thème sombre par défaut au premier lancement, aligné sur les autres applications, le réglage enregistré reste respecté
 - 1.1.0 : passage à la série 1.1 : chaque nouvelle mise à jour incrémentera désormais le deuxième chiffre de la version
-- 1.0.102 : correctifs de la vue Jour, le corps d'une carte d'événement ouvre la fenêtre d'événement et non la fenêtre de tâche, et les pense-bêtes s'affichent de nouveau (conflit de noms corrigé)
 
 ## Installation
 

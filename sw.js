@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.0";
-const NOTES = "Numérotation : passage à la série 1.1 ; chaque prochaine mise à jour incrémentera le deuxième chiffre de la version.";
+const CACHE = "planning-famille-1.1.1";
+const NOTES = "Thème : l'application démarre en sombre au premier lancement, comme les trois autres applications ; le réglage clair, sombre ou système reste proposé et la préférence enregistrée est respectée.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
