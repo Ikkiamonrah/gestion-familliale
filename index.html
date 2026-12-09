@@ -20,7 +20,7 @@
 .nowsep b{font-size:10.5px;font-weight:600;color:var(--accent);white-space:nowrap}
 #dayView .rem .body{display:block}
 #dayView .rem .t{flex:1;min-width:0;font-size:14.5px;font-weight:650;white-space:pre-wrap}
-#dayView .rem .m{margin-top:5px}#dayView .wkempty:hover,#weekView .wkempty:hover{filter:brightness(1.15)}#weekView .wkempty{min-height:32px;margin-top:auto;color:#fff;font-weight:600;font-size:11.5px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2))}#weekView .wkbody .dsec{margin:9px 0 5px;font-size:10px}#weekView .wkbody .task{padding:7px 9px;margin-bottom:6px;gap:8px;border-radius:11px}#weekView .wkbody .task .t{font-size:13px}#weekView .wkbody .task .m{font-size:11px;margin-top:2px}#weekView .wkbody .task .abtn{width:22px;height:22px;border-radius:7px}.btn.add{display:flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px}#srchZone input{margin-bottom:0}#srchView .ev{margin-bottom:8px}#fModRow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#fModRow .tplx{color:var(--muted2);font-size:11px;margin-left:3px}#fModRow .tplx:hover{color:var(--del)}.mday .dn{cursor:pointer}@media (max-width:480px){nav button{font-size:9.5px}nav button svg{width:17px;height:17px}}
+#dayView .rem .m{margin-top:5px}#dayView .wkempty:hover,#weekView .wkempty:hover{filter:brightness(1.15)}#weekView .wkempty{min-height:32px;margin-top:auto;color:#fff;font-weight:600;font-size:11.5px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2))}#weekView .wkbody .dsec{margin:9px 0 5px;font-size:10px}#weekView .wkbody .task{padding:7px 9px;margin-bottom:6px;gap:8px;border-radius:11px}#weekView .wkbody .task .t{font-size:13px}#weekView .wkbody .task .m{font-size:11px;margin-top:2px}#weekView .wkbody .task .abtn{width:22px;height:22px;border-radius:7px}.btn.add{display:flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px}#srchZone input{margin-bottom:0}#srchView .ev{margin-bottom:8px}#fModRow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#fModRow .tplx{color:var(--muted2);font-size:11px;margin-left:3px}#fModRow .tplx:hover{color:var(--del)}.mday .dn{cursor:pointer}@media (max-width:480px){nav button{font-size:9px;line-height:1.2;padding:8px 0 10px}nav button svg{width:16px;height:16px}}
 /* Vue Mois sur smartphone portrait (v1.0.89, v1.0.92, refonte v1.0.93, pastille v1.0.94,
    mois abrégé et zéro v1.0.95) : cellule compacte jour + date (3 déc.) + pastille ronde du
    nombre d'événements, zéro inclus ; les tuiles et le compteur +N autres restent rendus
@@ -75,6 +75,11 @@
 <div id=remarksList></div>
 <button class="btn add" id=addRemarkBtn style="width:100%;margin-top:16px">+ Ajouter un pense-bête</button>
 </div>
+<div id=coursesView style=display:none>
+<div id=coursesList></div>
+<button class="btn sec" id=coClearBtn style="width:100%;margin-top:8px;display:none">Supprimer les articles pris</button>
+<button class="btn add" id=addCourseBtn style="width:100%;margin-top:16px">+ Ajouter un article</button>
+</div>
 <div id=aiView style=display:none>
 <p class=empty id=aiMsg style="display:none;padding:10px 2px"></p>
 <div id=aiChat></div>
@@ -106,6 +111,8 @@
 <svg viewBox="0 0 24 24"><path d="M4 7l2.5 2.5L11 5"/><path d="M4 17l2.5 2.5L11 15"/><path d="M13 8h8M13 12h8M13 16h5"/></svg>Tâches</button>
 <button id=tabRemarques>
 <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H9l-5 4z"/><path d="M8 7.5h8M8 11h5"/></svg>Pense-bête</button>
+<button id=tabCourses>
+<svg viewBox="0 0 24 24"><circle cx="9" cy="20.5" r="1.2"/><circle cx="18" cy="20.5" r="1.2"/><path d="M2.5 3.5h2.3l2.6 12.2a1.6 1.6 0 001.6 1.3h8.3a1.6 1.6 0 001.6-1.3l1.9-8.7H6"/></svg>Courses</button>
 <button id=tabArchive>
 <svg viewBox="0 0 24 24"><rect x=3 y=4.5 width=18 height=4.5 rx="0.75"/><path d="M5.25 9v9.75h13.5V9"/><path d="M9.75 13.5h4.5"/></svg>Archive</button>
 <button id=tabIA>
@@ -204,6 +211,21 @@
 </div>
 </div>
 </div>
+<div class=modal id=courseModal>
+<div class=sheet>
+<h3 id=courseTitle>Nouvel article</h3>
+<label>Article</label>
+<input id=cTexte placeholder="Pain, Lait…" />
+<label>Quantité (optionnel)</label>
+<input id=cQty placeholder="2, 500 g…" />
+<div class=actions>
+<button class=del id=cDelBtn style=display:none>Supprimer</button>
+<div class=spacer></div>
+<button class="btn sec sm" id=cCancelBtn>Annuler</button>
+<button class=btn id=cSaveBtn>Enregistrer</button>
+</div>
+</div>
+</div>
 <div class=toast id=toast aria-live=polite role=status></div>
 <div class="upCard" id=upBar role=status aria-live=polite><div class=upHead><svg viewBox="0 0 24 24" width=18 height=18 fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><strong>Mise à jour effectuée</strong></div><div class=upJump><span class=upOld id=upFrom></span><svg viewBox="0 0 24 24" width=16 height=16 fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round aria-hidden=true><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span class=upNew id=upTo>nouvelle version</span></div><p class=upNotes><b>Nouveautés :</b> <span id=upNotes>Rechargez l’application pour appliquer la mise à jour.</span></p><div class=upBtns><button class="btn sec" id=upLater>Plus tard</button><button class=btn id=upBtn>Recharger</button></div></div>
 <div class="lb" id="lb" role=dialog aria-modal=true aria-label="Prévisualisation de la photo"><img id=lbImg alt="Photo"><button class="lbX" id=lbX aria-label="Fermer">✕</button></div>
@@ -298,10 +320,10 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.1.1";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.1.2";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
-TS="themeSheet",IS="iaStatus",MD="modal";
+TS="themeSheet",IS="iaStatus",MD="modal",CO="courseModal";
 const U=()=>O.random().toString(36).slice(2,10);
 const I=d=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());};
 const lun=bZ=>{const d=new H(bZ);const j=(d.getDay()+6)%7;d.setDate(d.getDate()-j);return d;};
@@ -319,6 +341,7 @@ if(old){const o=K.parse(old);S.membres=o.membres||[];S.events=(o.events||[]).map
 if(!Q.isArray(S.tasks))S.tasks=[];
 if(!Q.isArray(S.remarks))S.remarks=[];
 if(!Q.isArray(S.modeles))S.modeles=[];
+if(!Q.isArray(S.courses))S.courses=[];
 S.events.forEach(ev=>{
 if(!Q.isArray(ev.membres))ev.membres=ev.membreId?[ev.membreId]:[];
 delete ev.membreId;
@@ -537,7 +560,7 @@ function cmO(mg,dg){return new Promise(r=>{cmR=r;$("cmMsg").textContent=mg;$("cm
 function cmC(v){$("cmSheet").classList.remove("open");if(cmF){cmF.focus();cmF=null}if(cmR){const r=cmR;cmR=null;r(v)}}
 $("cmNon").onclick=()=>cmC(false);
 $("cmOui").onclick=()=>cmC(true);
-A.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("lb").classList.contains("open")){lbC();return}if($("cmSheet").classList.contains("open")){cmC(false);return}if($("mAdd").classList.contains("open")){mbAskClose(false);return}if([TS,MD,RM,TM].some(id=>$(id).classList.contains("open"))){cL(TS);cL(MD);cL(RM);cL(TM);R();return}
+A.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("lb").classList.contains("open")){lbC();return}if($("cmSheet").classList.contains("open")){cmC(false);return}if($("mAdd").classList.contains("open")){mbAskClose(false);return}if([TS,MD,RM,TM,CO].some(id=>$(id).classList.contains("open"))){cL(TS);cL(MD);cL(RM);cL(TM);cL(CO);R();return}
 if(srchOpen){srchOpen=!1;dV($("srchZone"),!1);q="";$("srchInp").value="";R()}});
 function oc(ev,fr,to){
 const ot=[];
@@ -641,7 +664,7 @@ v.querySelectorAll("[data-stid]").forEach(b=>b.onclick=()=>oT(b.dataset.stid));
 v.querySelectorAll("[data-srid]").forEach(b=>b.onclick=()=>oR(b.dataset.srid));
 }
 function R(){
-const T=I(new H()),iW=V==="semaine",iT=V==="taches",iD=V==="jour",iR=V==="remarques",iA=V==="ai",iAr=V==="archive",iS=q.length>=2,iC=(iW||V==="mois"||iD)&&!iS,fr=iW?W:iD?J:new H(M.getFullYear(),M.getMonth(),1),to=iW?D(W,6):iD?J:new H(M.getFullYear(),M.getMonth()+1,0),mp=iC?eP(fr,to):{},nbP=P.values(mp).reduce((n,l)=>n+l.length,0),tO=S.tasks.filter(t=>!t.fait&&!t.arch).length;
+const T=I(new H()),iW=V==="semaine",iT=V==="taches",iD=V==="jour",iR=V==="remarques",iA=V==="ai",iAr=V==="archive",iCo=V==="courses",iS=q.length>=2,iC=(iW||V==="mois"||iD)&&!iS,fr=iW?W:iD?J:new H(M.getFullYear(),M.getMonth(),1),to=iW?D(W,6):iD?J:new H(M.getFullYear(),M.getMonth()+1,0),mp=iC?eP(fr,to):{},nbP=P.values(mp).reduce((n,l)=>n+l.length,0),tO=S.tasks.filter(t=>!t.fait&&!t.arch).length;
 if(iS){
 const gx=gQ(q);
 $(ST2).innerHTML=
@@ -666,6 +689,11 @@ $(ST2).innerHTML=
 sb(S.remarks.filter(r=>!r.arch).length,"pense-bêtes")+
 sb(S.membres.length,"membres");
 $(PL).textContent="Pense-bête";
+}else if(iCo){
+$(ST2).innerHTML=
+sb(S.courses.filter(c=>!c.fait).length,"à acheter")+
+sb(S.courses.filter(c=>c.fait).length,"pris");
+$(PL).textContent="Courses";
 }else if(iA||iAr){
 $(ST2).innerHTML=iAr
 ?sb(S.tasks.filter(t=>t.arch).length,"tâches")+
@@ -700,21 +728,23 @@ const dCp=ce("button");
 dCp.className="chip";dCp.textContent="+";dCp.title="Ajouter un membre";
 dCp.onclick=async()=>{if(await aMb())R();};
 ch.appendChild(dCp);
-dV(ch,!(iA||iAr||iS));
+dV(ch,!(iA||iAr||iCo||iS));
 dV($("weekView"),iW&&!iS);
 dV($("monthView"),V==="mois"&&!iS);
 dV($("tasksView"),iT&&!iS);
 dV($("dayView"),iD&&!iS);
 dV($("remarksView"),iR&&!iS);
+dV($("coursesView"),iCo&&!iS);
 dV($("aiView"),iA&&!iS);
 dV($("archiveView"),iAr&&!iS);
 dV($("srchView"),iS);
-dV(A.querySelector(".navrow"),!(iT||iR||iA||iAr||iS));
+dV(A.querySelector(".navrow"),!(iT||iR||iA||iAr||iCo||iS));
 $("tabSemaine").classList.toggle("act",iW);
 $("tabMois").classList.toggle("act",V==="mois");
 $("tabJour").classList.toggle("act",iD);
 $("tabTaches").classList.toggle("act",iT);
 $("tabRemarques").classList.toggle("act",iR);
+$("tabCourses").classList.toggle("act",iCo);
 $("tabIA").classList.toggle("act",iA);
 $("tabArchive").classList.toggle("act",iAr);
 if(iS)rG(q);
@@ -722,6 +752,7 @@ else if(iT)rT();
 else if(iR)rR();
 else if(iA)rA();
 else if(iAr)rAr();
+else if(iCo)rCo();
 else if(iD)rJ(mp,T);
 else if(iW)rW(mp,T);
 else rM(mp,T);
@@ -914,6 +945,71 @@ if(eTk)S.tasks=S.tasks.map(t=>t.id===eTk?P.assign({},t,dt):t);
 else S.tasks.push(P.assign({id:U(),fait:!1},dt));
 fE(TM);
 };
+/* v1.1.2 : liste de courses partagée. Articles cochés en un geste,
+   quantité facultative, purge des articles pris, modale propre
+   (courseModal), export et import alignés sur le reste de l'état. */
+function cCard(c){
+return'<button class="tchk'+(c.fait?' on':'')+'" data-cc="'+c.id+'">'
++(c.fait?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>':'')+'</button>'
++'<div class="body" data-ce="'+c.id+'"><div class="t">'+fx(c.texte)+'</div>'
++(c.qty?'<div class="m">· '+E(c.qty)+'</div>':'')+'</div>'
++'<button class="abtn" data-ca="'+c.id+'"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>';
+}
+function bCo(rt){
+rt.querySelectorAll(".tchk").forEach(b=>b.onclick=()=>{
+const c=S.courses.find(x=>x.id===b.dataset.cc);
+if(!c)return;
+c.fait=!c.fait;
+tS(c.fait?"Article pris":"Article remis en liste");
+sv();R();
+});
+rt.querySelectorAll(".body").forEach(el=>el.onclick=()=>oCo(el.dataset.ce));
+rt.querySelectorAll(".abtn").forEach(b=>b.onclick=async()=>{
+if(!(await Cm("Supprimer cet article ?",1)))return;
+S.courses=S.courses.filter(x=>x.id!==b.dataset.ca);
+sv();R();
+});
+}
+function rCo(){
+const ls=$("coursesList");ls.innerHTML="";
+const cs=S.courses.slice().sort((a,b)=>a.fait-b.fait);
+if(!cs.length)ls.innerHTML='<p class="empty big">Aucun article</p>';
+else cs.forEach(c=>{const d=ce("div");d.className="task"+(c.fait?" done":"");d.innerHTML=cCard(c);ls.appendChild(d);});
+bCo(ls);
+dV($("coClearBtn"),S.courses.some(c=>c.fait));
+}
+let eCo=null;
+function oCo(id){
+eCo=id||null;
+const c=id?S.courses.find(x=>x.id===id):null;
+$("courseTitle").textContent=id?"Modifier l'article":"Nouvel article";
+dV($("cDelBtn"),id);
+$("cTexte").value=c?c.texte:"";
+$("cQty").value=c?(c.qty||""):"";
+$(CO).classList.add("open");
+}
+$("addCourseBtn").onclick=()=>oCo(null);
+$("cCancelBtn").onclick=()=>cL(CO);
+$(CO).onclick=bD(CO);
+$("cDelBtn").onclick=async()=>{
+if(!(await Cm("Supprimer cet article ?",1)))return;
+S.courses=S.courses.filter(x=>x.id!==eCo);
+sv();cL(CO);R();
+};
+$("cSaveBtn").onclick=()=>{
+const texte=$("cTexte").value.trim();
+if(!texte){$("cTexte").focus();return;}
+const dt={texte,qty:$("cQty").value.trim()};
+if(eCo)S.courses=S.courses.map(c=>c.id===eCo?P.assign({},c,dt):c);
+else S.courses.push(P.assign({id:U(),fait:!1},dt));
+fE(CO);
+};
+$("coClearBtn").onclick=async()=>{
+if(!S.courses.some(c=>c.fait))return;
+if(!(await Cm("Supprimer les articles pris ?",1)))return;
+S.courses=S.courses.filter(c=>!c.fait);
+sv();R();
+};
 function rW(mp,T){
 const G=$("grid");G.innerHTML="";
 /* Tâches du jour (v1.0.91) : chaque colonne affiche sous ses événements
@@ -1083,6 +1179,7 @@ $("tabMois").onclick=()=>{V="mois";R();};
 $("tabJour").onclick=()=>{V="jour";R();};
 $("tabTaches").onclick=()=>{V="taches";R();};
 $("tabRemarques").onclick=()=>{V="remarques";R();};
+$("tabCourses").onclick=()=>{V="courses";R();};
 $("tabIA").onclick=()=>{V="ai";R();};
 $("tabArchive").onclick=()=>{V="archive";R();};
 $(FD).onchange=()=>{if($("fFin").value<$(FD).value)$("fFin").value=$(FD).value;};
@@ -1181,7 +1278,7 @@ A.body.appendChild(a);a.click();
 Cf(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 }
 function pL(){
-return{app:"Planning Famille",version:AV,date:I(new H()),membres:S.membres,events:S.events,tasks:S.tasks,remarks:S.remarks,modeles:S.modeles};
+return{app:"Planning Famille",version:AV,date:I(new H()),membres:S.membres,events:S.events,tasks:S.tasks,remarks:S.remarks,modeles:S.modeles,courses:S.courses};
 }
 $("expJsonBtn").onclick=()=>{
 dl("planning-famille-"+I(new H())+".json",K.stringify(pL(),null,2),AJ);
@@ -1390,11 +1487,12 @@ function aiCtx(){
 const L=[],m2=eP(lun(new H()),D(lun(new H()),13));
 P.keys(m2).sort().forEach(d=>m2[d].forEach(o=>
 L.push(d+(o.ev.heure?" "+o.ev.heure:"")+" : "+o.ev.titre+" ("+(o.ev.membres||[]).map(N).join(", ")+")"+(o.span>1?" [jusqu'au "+o.ev.fin+"]":""))));
-const T=S.tasks.filter(t=>!t.arch).map(t=>(t.fait?"[fait] ":"")+(t.echeance?t.echeance+" : ":"")+t.titre+" ("+N(t.membreId)+")"),R=S.remarks.filter(r=>!r.arch).map(r=>r.texte+(r.membreId?" ("+N(r.membreId)+")":""));
+const T=S.tasks.filter(t=>!t.arch).map(t=>(t.fait?"[fait] ":"")+(t.echeance?t.echeance+" : ":"")+t.titre+" ("+N(t.membreId)+")"),R=S.remarks.filter(r=>!r.arch).map(r=>r.texte+(r.membreId?" ("+N(r.membreId)+")":"")),Cs=S.courses.filter(c=>!c.fait).map(c=>c.texte+(c.qty?" ("+c.qty+")":""));
 return"Date du jour : "+I(new H())+"\nMembres : "+S.membres.map(m=>m.nom).join(", ")
 +"\nÉvénements (2 semaines) :\n"+(L.length?L.join("\n"):"aucun")
 +"\nTâches :\n"+(T.length?T.join("\n"):"aucune")
-+"\nPense-bêtes :\n"+(R.length?R.join("\n"):"aucune");
++"\nPense-bêtes :\n"+(R.length?R.join("\n"):"aucune")
++"\nCourses à acheter :\n"+(Cs.length?Cs.join("\n"):"aucune");
 }
 async function aK(){
 const q=$(AIN).value.trim();
@@ -1481,6 +1579,7 @@ excl:Q.isArray(v.excl)?v.excl.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)):undefined
 S.tasks=(Q.isArray(dt.tasks)?dt.tasks:[]).map(v=>({id:v.id||U(),titre:v.titre,
 membreId:v.membreId,prio:v.prio||"normale",echeance:v.echeance||"",notes:v.notes||"",pj:v.pj||undefined,fait:!!v.fait,arch:v.arch||!!v.fait}));
 S.remarks=(Q.isArray(dt.remarks)?dt.remarks:[]).map(v=>({id:v.id||U(),texte:v.texte||"",membreId:v.membreId||"",pj:v.pj||undefined,arch:!!v.arch}));
+S.courses=(Q.isArray(dt.courses)?dt.courses:[]).map(v=>({id:v.id||U(),texte:v.texte||"",qty:v.qty||"",fait:!!v.fait}));
 S.modeles=(Q.isArray(dt.modeles)?dt.modeles:[]).map(v=>({id:v.id||U(),titre:v.titre||"",heure:v.heure||"",hfin:v.hfin||"",
 membres:Q.isArray(v.membres)?v.membres:[],categorie:v.categorie||"Autre",rec:v.rec||"none",lieu:v.lieu||"",notes:v.notes||""}));
 }
