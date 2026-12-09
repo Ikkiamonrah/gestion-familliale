@@ -15,6 +15,7 @@ Application web progressive (PWA) de planification familiale : événements part
 - Membres avec pastille de couleur : ajout, renommage et suppression depuis les Réglages
 - Tâches (titre, membre, priorité, échéance, notes) cochables en un appui, et pense-bêtes (texte, date, membre), avec statistiques
 - Archive des tâches soldées et des pense-bêtes pris en compte, restauration en un appui
+- Liste de courses partagée : articles avec quantité facultative, article coché en un geste une fois pris, suppression des articles pris en un bouton, liste jointe au contexte de l'assistant IA, à l'export JSON, à l'import et à la synchronisation GitHub
 - Photos et pièces jointes sur les événements, les tâches et les pense-bêtes : photo compressée ou fichier (300 Ko maximum), vignette de prévisualisation sur les cartes, visionneuse plein écran ouverte d'un appui sur la photo
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur le planning et les tâches, contexte des deux semaines à venir joint à chaque question, clé API stockée uniquement sur l'appareil
 - Réglages : thème sombre, clair ou système (sombre par défaut au premier lancement), gestion des membres, rappels par notification locale la veille et le jour même, export JSON, CSV et calendrier (.ics), import JSON, synchronisation GitHub, réinitialisation
@@ -24,8 +25,8 @@ Application web progressive (PWA) de planification familiale : événements part
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.2 : liste de courses partagée dans un nouvel onglet Courses, articles avec quantité facultative, cochés en un geste, purge des articles pris en un bouton
 - 1.1.1 : thème sombre par défaut au premier lancement, aligné sur les autres applications, le réglage enregistré reste respecté
-- 1.1.0 : passage à la série 1.1 : chaque nouvelle mise à jour incrémentera désormais le deuxième chiffre de la version
 
 ## Installation
 

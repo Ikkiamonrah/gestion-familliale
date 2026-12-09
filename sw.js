@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.1";
-const NOTES = "Thème : l'application démarre en sombre au premier lancement, comme les trois autres applications ; le réglage clair, sombre ou système reste proposé et la préférence enregistrée est respectée.";
+const CACHE = "planning-famille-1.1.2";
+const NOTES = "Courses : un onglet liste de courses partagée, quantité facultative par article, article coché en un geste une fois pris et suppression des articles pris en un bouton.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
