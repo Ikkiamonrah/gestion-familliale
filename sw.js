@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.2";
-const NOTES = "Courses : un onglet liste de courses partagée, quantité facultative par article, article coché en un geste une fois pris et suppression des articles pris en un bouton.";
+const CACHE = "planning-famille-1.1.3";
+const NOTES = "Nettoyage : la page de contrôle preview est retirée du dépôt, l'application est servie par la seule page index.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
