@@ -25,8 +25,8 @@ Application web progressive (PWA) de planification familiale : événements part
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.4 : icônes au standard de la famille : la vieille vignette favicon.svg est retirée au profit d'icon.svg, script et workflow de génération des icônes PNG ajoutés
 - 1.1.3 : nettoyage du dépôt : suppression de la page de contrôle preview.html, l'application est servie par la seule page index
-- 1.1.2 : liste de courses partagée dans un nouvel onglet Courses, articles avec quantité facultative, cochés en un geste, purge des articles pris en un bouton
 
 ## Installation
 
@@ -44,7 +44,8 @@ Seules les deux dernières mises à jour sont conservées ici pour simplifier la
 
 - `index.html` : l'application complète (HTML, CSS et JavaScript dans un seul fichier)
 - `sw.js` : service worker assurant le cache et le fonctionnement hors connexion
-- `manifest.webmanifest`, `icon.svg`, `favicon.svg`, `icon-192.png`, `icon-512.png` : manifeste et icônes PWA
+- `manifest.webmanifest`, `icon.svg`, `icon-192.png`, `icon-512.png` : manifeste et icônes PWA
+- `scripts/icones.js` et `.github/workflows/icones.yml` : génération et publication automatiques des icônes PNG
 
 ## Confidentialité
 

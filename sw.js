@@ -1,6 +1,6 @@
-const CACHE = "planning-famille-1.1.3";
-const NOTES = "Nettoyage : la page de contrôle preview est retirée du dépôt, l'application est servie par la seule page index.";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./favicon.svg", "./icon-192.png", "./icon-512.png"];
+const CACHE = "planning-famille-1.1.4";
+const NOTES = "Icônes : la vieille vignette favicon.svg est retirée, la page et le cache utilisent icon.svg ; script et workflow de génération des icônes PNG ajoutés.";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
 self.addEventListener("install", e => {
