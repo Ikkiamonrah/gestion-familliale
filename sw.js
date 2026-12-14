@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.8";
-const NOTES = "Courses : achats récurrents avec badge et sections récurrents/ponctuels, bouton tout décocher.";
+const CACHE = "planning-famille-1.1.9";
+const NOTES = "Courses : le bouton d'ajout d'un article passe en haut de la vue, à droite du décompte.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
