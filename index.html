@@ -16,8 +16,13 @@
 /* v1.1.6 : anniversaire (récurrence annuelle) accentué dans la vue Jour :
    dégradé d'accent, liseré d'accent, halo lumineux et badge Anniversaire. */
 #dayView .ev.anniv{background:linear-gradient(135deg,rgba(139,92,246,.32),rgba(99,102,241,.20));border:1.5px solid rgba(139,92,246,.75);border-left:4px solid var(--accent);box-shadow:0 4px 18px rgba(139,92,246,.40),0 0 0 1px rgba(139,92,246,.45) inset}
-#dayView .ev.anniv .rec{font-size:15px}
 #dayView .ev.anniv .et::before{content:"Anniversaire";font-size:10px;font-weight:650;text-transform:uppercase;letter-spacing:.5px;color:var(--accenttx);background:rgba(139,92,246,.25);border-radius:5px;padding:1px 6px}
+/* v1.1.7 : police de la carte anniversaire agrandie dans la vue Jour :
+   titre 15 px, sous-ligne 12,5 px, heure 13 px et gâteau 16 px. */
+#dayView .ev.anniv .et{font-size:15px}
+#dayView .ev.anniv .em{font-size:12.5px}
+#dayView .ev.anniv .time{font-size:13px}
+#dayView .ev.anniv .rec{font-size:16px}
 .nowline{position:absolute;left:0;right:0;height:2px;background:var(--accent);pointer-events:none}
 .nowline b{position:absolute;right:6px;top:-8px;font-size:10px;font-weight:600;color:#fff;background:var(--accent);padding:0 5px;border-radius:6px;line-height:16px}
 .nowsep{display:flex;align-items:center;gap:8px;margin:12px 0}
@@ -325,7 +330,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.1.6";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.1.7";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal",CO="courseModal";
