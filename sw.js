@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.4";
-const NOTES = "Icônes : la vieille vignette favicon.svg est retirée, la page et le cache utilisent icon.svg ; script et workflow de génération des icônes PNG ajoutés.";
+const CACHE = "planning-famille-1.1.5";
+const NOTES = "Vue Jour : la carte d'un anniversaire (récurrence annuelle) est mise en avant, teinte et liseré de l'accent violet et marque de gâteau.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
