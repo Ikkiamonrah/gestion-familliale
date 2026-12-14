@@ -8,7 +8,7 @@ Application web progressive (PWA) de planification familiale : événements part
 
 - Vues Jour, Semaine et Mois : navigation précédent, suivant et aujourd'hui, jour actuel surligné, ouverture sur la vue du jour, filtre par membre sur toutes les vues, tâches à réaliser du jour affichées sous les événements de chaque colonne de la vue Semaine, vue Mois avec initiales de membres sur les tuiles et, sur smartphone en portrait, cellules compactes affichant le jour, la date avec son mois abrégé et une pastille ronde du nombre d'événements, zéro inclus
 - Événements : titre, date de début, date de fin (événements sur plusieurs jours), heure, plusieurs membres par événement, catégorie, lieu et notes, avec mise en forme (gras, italique, souligné, listes, texte barré)
-- Récurrences : aucune, chaque semaine, toutes les deux semaines, chaque mois, chaque année (anniversaires et rendez-vous fixes), la carte d'un anniversaire étant accentuée dans la vue Jour (dégradé et liseré d'accent, halo lumineux, badge Anniversaire), avec possibilité de modifier ou de supprimer une occurrence isolée sans toucher au reste de la série
+- Récurrences : aucune, chaque semaine, toutes les deux semaines, chaque mois, chaque année (anniversaires et rendez-vous fixes), la carte d'un anniversaire étant accentuée dans la vue Jour (dégradé et liseré d'accent, halo lumineux, badge Anniversaire, police agrandie), avec possibilité de modifier ou de supprimer une occurrence isolée sans toucher au reste de la série
 - Recherche globale depuis la loupe en en-tête : événements, tâches et pense-bêtes retrouvés par titre, lieu, notes ou catégorie, résultats cliquables
 - Modèles d'événements : enregistrez un événement comme modèle depuis sa fenêtre, puis appliquez-le en un appui à la création (titre, heures, membres, catégorie, récurrence, lieu et notes, sans les dates)
 - Détection de chevauchement : si un membre sélectionné a déjà un événement sur le créneau demandé, une confirmation permet d'enregistrer quand même ou d'annuler
@@ -25,8 +25,8 @@ Application web progressive (PWA) de planification familiale : événements part
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.7 : vue Jour : la police de la carte d'anniversaire est agrandie, titre, sous-ligne, heure et gâteau
 - 1.1.6 : vue Jour : la carte d'anniversaire est accentuée, dégradé et liseré d'accent, halo lumineux, badge Anniversaire et marque de gâteau
-- 1.1.5 : vue Jour : la carte d'un anniversaire (récurrence annuelle) est mise en avant, teinte et liseré de l'accent et marque de gâteau
 
 ## Installation
 
