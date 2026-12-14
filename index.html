@@ -13,6 +13,9 @@
 #dayView .rem{padding:12px 14px;margin-bottom:10px}
 #dayView .ev{margin-bottom:10px}
 #dayView .ev.encours{position:relative;box-shadow:0 0 0 1.5px rgba(139,92,246,.5) inset}
+/* v1.1.5 : anniversaire (récurrence annuelle) mis en avant dans la vue Jour. */
+#dayView .ev.anniv{background:rgba(139,92,246,.16);border-color:rgba(139,92,246,.55);box-shadow:0 0 0 1px rgba(139,92,246,.3) inset}
+#dayView .ev.anniv .rec{font-size:14px}
 .nowline{position:absolute;left:0;right:0;height:2px;background:var(--accent);pointer-events:none}
 .nowline b{position:absolute;right:6px;top:-8px;font-size:10px;font-weight:600;color:#fff;background:var(--accent);padding:0 5px;border-radius:6px;line-height:16px}
 .nowsep{display:flex;align-items:center;gap:8px;margin:12px 0}
@@ -320,7 +323,7 @@ Sauvegarde auto (5 min)
 
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.1.4";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.1.5";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal",CO="courseModal";
@@ -873,6 +876,11 @@ else{
 evH.splice(sep+1,0,'<div class="nowsep"><i></i><b>Maintenant · '+lbl+'</b></div>');
 }
 }
+/* v1.1.5 : dans la vue Jour, la carte d'un anniversaire (récurrence annuelle)
+   est mise en avant : teinte et liseré de l'accent, marque de récurrence
+   remplacée par un gâteau. Le remplacement sur le préfixe de classe compose
+   avec la classe encours posée par le curseur horaire. */
+evs.forEach((o,i)=>{if(o.ev.rec==="annuel")evH[i]=evH[i].replace('class="ev','class="ev anniv').replace('<span class="rec">↻</span>','<span class="rec">🎂</span>');});
 h+=evs.length?evH.join(""):'<p class="empty">Aucun événement</p>';
 h+='<button class="wkempty" data-act="ev">+ Ajouter un événement</button>';
 h+='<h3 class="dsec">Tâches à réaliser</h3>';
