@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.7";
-const NOTES = "Vue Jour : la police de la carte d'anniversaire est agrandie, titre, sous-ligne, heure et gâteau.";
+const CACHE = "planning-famille-1.1.8";
+const NOTES = "Courses : achats récurrents avec badge et sections récurrents/ponctuels, bouton tout décocher.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

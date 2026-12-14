@@ -15,7 +15,7 @@ Application web progressive (PWA) de planification familiale : événements part
 - Membres avec pastille de couleur : ajout, renommage et suppression depuis les Réglages
 - Tâches (titre, membre, priorité, échéance, notes) cochables en un appui, et pense-bêtes (texte, date, membre), avec statistiques
 - Archive des tâches soldées et des pense-bêtes pris en compte, restauration en un appui
-- Liste de courses partagée : articles avec quantité facultative, article coché en un geste une fois pris, suppression des articles pris en un bouton, liste jointe au contexte de l'assistant IA, à l'export JSON, à l'import et à la synchronisation GitHub
+- Liste de courses partagée : articles avec quantité facultative, marqués récurrents ou ponctuels et regroupés en deux sections triées à acheter d'abord, article coché en un geste une fois pris, bouton tout décocher, suppression des articles pris en un bouton, liste jointe au contexte de l'assistant IA, à l'export JSON, à l'import et à la synchronisation GitHub
 - Photos et pièces jointes sur les événements, les tâches et les pense-bêtes : photo compressée ou fichier (300 Ko maximum), vignette de prévisualisation sur les cartes, visionneuse plein écran ouverte d'un appui sur la photo
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur le planning et les tâches, contexte des deux semaines à venir joint à chaque question, clé API stockée uniquement sur l'appareil
 - Réglages : thème sombre, clair ou système (sombre par défaut au premier lancement), gestion des membres, rappels par notification locale la veille et le jour même, export JSON, CSV et calendrier (.ics), import JSON, synchronisation GitHub, réinitialisation
@@ -25,8 +25,8 @@ Application web progressive (PWA) de planification familiale : événements part
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.8 : Courses : achats récurrents (case dans la fenêtre article, badge ↻ Récurrent, sections récurrents puis ponctuels) et bouton tout décocher
 - 1.1.7 : vue Jour : la police de la carte d'anniversaire est agrandie, titre, sous-ligne, heure et gâteau
-- 1.1.6 : vue Jour : la carte d'anniversaire est accentuée, dégradé et liseré d'accent, halo lumineux, badge Anniversaire et marque de gâteau
 
 ## Installation
 
