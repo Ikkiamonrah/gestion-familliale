@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.9";
-const NOTES = "Courses : le bouton d'ajout d'un article passe en haut de la vue, à droite du décompte.";
+const CACHE = "planning-famille-1.1.10";
+const NOTES = "Template graphique Notion appliqué : barre supérieure avec recherche globale et thème rapide, rail latéral sur grand écran et cartes modernisées.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

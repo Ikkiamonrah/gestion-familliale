@@ -9,7 +9,7 @@ Application web progressive (PWA) de planification familiale : événements part
 - Vues Jour, Semaine et Mois : navigation précédent, suivant et aujourd'hui, jour actuel surligné, ouverture sur la vue du jour, filtre par membre sur toutes les vues, tâches à réaliser du jour affichées sous les événements de chaque colonne de la vue Semaine, vue Mois avec initiales de membres sur les tuiles et, sur smartphone en portrait, cellules compactes affichant le jour, la date avec son mois abrégé et une pastille ronde du nombre d'événements, zéro inclus
 - Événements : titre, date de début, date de fin (événements sur plusieurs jours), heure, plusieurs membres par événement, catégorie, lieu et notes, avec mise en forme (gras, italique, souligné, listes, texte barré)
 - Récurrences : aucune, chaque semaine, toutes les deux semaines, chaque mois, chaque année (anniversaires et rendez-vous fixes), la carte d'un anniversaire étant accentuée dans la vue Jour (dégradé et liseré d'accent, halo lumineux, badge Anniversaire, police agrandie), avec possibilité de modifier ou de supprimer une occurrence isolée sans toucher au reste de la série
-- Recherche globale depuis la loupe en en-tête : événements, tâches et pense-bêtes retrouvés par titre, lieu, notes ou catégorie, résultats cliquables
+- Recherche globale depuis le champ ou la loupe en en-tête : événements, tâches et pense-bêtes retrouvés par titre, lieu, notes ou catégorie, résultats cliquables
 - Modèles d'événements : enregistrez un événement comme modèle depuis sa fenêtre, puis appliquez-le en un appui à la création (titre, heures, membres, catégorie, récurrence, lieu et notes, sans les dates)
 - Détection de chevauchement : si un membre sélectionné a déjà un événement sur le créneau demandé, une confirmation permet d'enregistrer quand même ou d'annuler
 - Membres avec pastille de couleur : ajout, renommage et suppression depuis les Réglages
@@ -19,14 +19,14 @@ Application web progressive (PWA) de planification familiale : événements part
 - Photos et pièces jointes sur les événements, les tâches et les pense-bêtes : photo compressée ou fichier (300 Ko maximum), vignette de prévisualisation sur les cartes, visionneuse plein écran ouverte d'un appui sur la photo
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur le planning et les tâches, contexte des deux semaines à venir joint à chaque question, clé API stockée uniquement sur l'appareil
 - Réglages : thème sombre, clair ou système (sombre par défaut au premier lancement), gestion des membres, rappels par notification locale la veille et le jour même, export JSON, CSV et calendrier (.ics), import JSON, synchronisation GitHub, réinitialisation
-- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap
+- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, template graphique Notion avec barre supérieure, recherche globale, thème rapide, rail latéral sur grand écran et cartes modernisées, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap
 
 ## Historique des mises à jour
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.10 : Template graphique Notion appliqué à Planning Famille, avec barre supérieure, recherche globale, thème rapide, rail latéral sur grand écran et cartes modernisées
 - 1.1.9 : Courses : le bouton d'ajout d'un article passe en haut de la vue, à droite du décompte à acheter / pris
-- 1.1.8 : Courses : achats récurrents (case dans la fenêtre article, badge ↻ Récurrent, sections récurrents puis ponctuels) et bouton tout décocher
 
 ## Installation
 
