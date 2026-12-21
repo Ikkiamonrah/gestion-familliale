@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.16";
-const NOTES = "Interface : pleine largeur de toutes les vues alignée sur Notion, KPI et bouton Courses conservés.";
+const CACHE = "planning-famille-1.1.17";
+const NOTES = "Interface : tuiles alignées sur les couleurs de Notion, pleine largeur et KPI conservés.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
