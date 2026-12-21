@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.12";
-const NOTES = "Courses : catalogue d'articles enregistrés réutilisables, avec recherche et ajout en un appui.";
+const CACHE = "planning-famille-1.1.13";
+const NOTES = "Courses : plusieurs listes nommées, sélection multiple dans les articles enregistrés, création, renommage et suppression des listes.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
