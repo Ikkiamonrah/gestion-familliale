@@ -379,6 +379,28 @@ main, .wrap, .conteneur {
   main, .wrap, .conteneur { max-width: none; padding: 10px 12px; }
 }
 
+/* v1.1.17 : tuiles alignées sur les couleurs finales de Notion.
+   Les jetons de surface reprennent le fond, la carte, le panneau et les
+   bordures de Notion dans les deux thèmes ; les teintes sémantiques sont conservées. */
+:root {
+  --bg: #080b12;
+  --card: rgba(255, 255, 255, .045);
+  --card-hover: rgba(255, 255, 255, .075);
+  --panel: #121724;
+  --line: rgba(255, 255, 255, .09);
+  --line-strong: rgba(255, 255, 255, .14);
+}
+html[data-theme="light"], [data-theme="light"] {
+  --bg: #f3f5fb;
+  --card: rgba(255, 255, 255, .82);
+  --card-hover: #ffffff;
+  --panel: #ffffff;
+  --line: #e7eaf2;
+  --line-strong: #d9deea;
+}
+.kpi-grid .kpi-modern {
+  background: var(--panel);
+}
 </style>
 </head>
 <body>
@@ -710,7 +732,7 @@ Sauvegarde auto (5 min)
 /* v1.1.14 : partie haute alignée sur Notion, en-tête de vue et bouton d'ajout contextuel. */
 /* v1.1.15 : bloc KPI responsive aligné sur Notion dans les vues avec statistiques. */
 /* v1.1.16 : pleine largeur de toutes les vues alignée sur Notion. */
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.1.16";
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.1.17";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal",CO="courseModal",CP="articlePickerModal",LM="courseListModal";
