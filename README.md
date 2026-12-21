@@ -15,7 +15,7 @@ Application web progressive (PWA) de planification familiale : événements part
 - Membres avec pastille de couleur : ajout, renommage et suppression depuis les Réglages
 - Tâches (titre, membre, priorité, échéance, notes) cochables en un appui, et pense-bêtes (texte, date, membre), avec statistiques
 - Archive des tâches soldées et des pense-bêtes pris en compte, restauration en un appui
-- Liste de courses partagée : articles avec quantité facultative, marqués récurrents ou ponctuels et regroupés en deux sections triées à acheter d'abord, article coché en un geste une fois pris, ajout d'un article en haut de la vue à droite du décompte, bouton tout décocher, suppression des articles pris en un bouton, liste jointe au contexte de l'assistant IA, à l'export JSON, à l'import et à la synchronisation GitHub
+- Liste de courses partagée : articles avec quantité facultative, marqués récurrents ou ponctuels et regroupés en deux sections triées à acheter d'abord, article coché en un geste une fois pris, ajout d'un article en haut de la vue à droite du décompte, catalogue d'articles enregistrés réutilisables avec recherche et ajout en un appui, bouton tout décocher, suppression des articles pris en un bouton, liste jointe au contexte de l'assistant IA, à l'export JSON, à l'import et à la synchronisation GitHub
 - Photos et pièces jointes sur les événements, les tâches et les pense-bêtes : photo compressée ou fichier (300 Ko maximum), vignette de prévisualisation sur les cartes, visionneuse plein écran ouverte d'un appui sur la photo
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur le planning et les tâches, contexte des deux semaines à venir joint à chaque question, clé API stockée uniquement sur l'appareil
 - Réglages : thème sombre, clair ou système (sombre par défaut au premier lancement), gestion des membres, rappels par notification locale la veille et le jour même, export JSON, CSV et calendrier (.ics), import JSON, synchronisation GitHub, réinitialisation
@@ -25,8 +25,8 @@ Application web progressive (PWA) de planification familiale : événements part
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.12 : Catalogue d'articles enregistrés dans le menu Courses, avec recherche, ajout en un appui et sauvegarde dans les exports et synchronisations
 - 1.1.11 : Fenêtres modales et visionneuse replacées au-dessus du bandeau supérieur et du rail latéral, pour afficher entièrement le haut des formulaires
-- 1.1.10 : Template graphique Notion appliqué à Planning Famille, avec barre supérieure, recherche globale, thème rapide, rail latéral sur grand écran et cartes modernisées
 
 ## Installation
 

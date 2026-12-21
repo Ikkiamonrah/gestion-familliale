@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.11";
-const NOTES = "Fenêtres modales et visionneuse replacées au-dessus du bandeau supérieur et du rail latéral, pour afficher entièrement le haut des formulaires.";
+const CACHE = "planning-famille-1.1.12";
+const NOTES = "Courses : catalogue d'articles enregistrés réutilisables, avec recherche et ajout en un appui.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
