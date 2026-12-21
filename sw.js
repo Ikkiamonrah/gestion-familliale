@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.13";
-const NOTES = "Courses : plusieurs listes nommées, sélection multiple dans les articles enregistrés, création, renommage et suppression des listes.";
+const CACHE = "planning-famille-1.1.14";
+const NOTES = "Interface : partie haute alignée sur Notion, recherche globale visible sur mobile, profil et en-tête de vue avec bouton d'ajout contextuel.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
