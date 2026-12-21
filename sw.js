@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.10";
-const NOTES = "Template graphique Notion appliqué : barre supérieure avec recherche globale et thème rapide, rail latéral sur grand écran et cartes modernisées.";
+const CACHE = "planning-famille-1.1.11";
+const NOTES = "Fenêtres modales et visionneuse replacées au-dessus du bandeau supérieur et du rail latéral, pour afficher entièrement le haut des formulaires.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

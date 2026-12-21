@@ -19,14 +19,14 @@ Application web progressive (PWA) de planification familiale : événements part
 - Photos et pièces jointes sur les événements, les tâches et les pense-bêtes : photo compressée ou fichier (300 Ko maximum), vignette de prévisualisation sur les cartes, visionneuse plein écran ouverte d'un appui sur la photo
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur le planning et les tâches, contexte des deux semaines à venir joint à chaque question, clé API stockée uniquement sur l'appareil
 - Réglages : thème sombre, clair ou système (sombre par défaut au premier lancement), gestion des membres, rappels par notification locale la veille et le jour même, export JSON, CSV et calendrier (.ics), import JSON, synchronisation GitHub, réinitialisation
-- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, template graphique Notion avec barre supérieure, recherche globale, thème rapide, rail latéral sur grand écran et cartes modernisées, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap
+- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, template graphique Notion avec barre supérieure, recherche globale, thème rapide, rail latéral sur grand écran et cartes modernisées, fenêtres modales et visionneuse au-dessus du bandeau supérieur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap
 
 ## Historique des mises à jour
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.11 : Fenêtres modales et visionneuse replacées au-dessus du bandeau supérieur et du rail latéral, pour afficher entièrement le haut des formulaires
 - 1.1.10 : Template graphique Notion appliqué à Planning Famille, avec barre supérieure, recherche globale, thème rapide, rail latéral sur grand écran et cartes modernisées
-- 1.1.9 : Courses : le bouton d'ajout d'un article passe en haut de la vue, à droite du décompte à acheter / pris
 
 ## Installation
 
