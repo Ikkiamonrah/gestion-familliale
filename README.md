@@ -19,14 +19,14 @@ Application web progressive (PWA) de planification familiale : événements part
 - Photos et pièces jointes sur les événements, les tâches et les pense-bêtes : photo compressée ou fichier (300 Ko maximum), vignette de prévisualisation sur les cartes, visionneuse plein écran ouverte d'un appui sur la photo
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur le planning et les tâches, contexte des deux semaines à venir joint à chaque question, clé API stockée uniquement sur l'appareil
 - Réglages : thème sombre, clair ou système (sombre par défaut au premier lancement), gestion des membres, rappels par notification locale la veille et le jour même, export JSON, CSV et calendrier (.ics), import JSON, synchronisation GitHub, réinitialisation
-- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, template graphique Notion avec barre supérieure, recherche globale visible sur mobile, thème rapide, profil, en-tête de vue avec bouton d'ajout contextuel, rail latéral sur grand écran et cartes modernisées, fenêtres modales et visionneuse au-dessus du bandeau supérieur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap
+- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, template graphique Notion avec barre supérieure, recherche globale visible sur mobile, thème rapide, profil, en-tête de vue avec bouton d'ajout contextuel, KPI responsive dans les vues avec statistiques, rail latéral sur grand écran et cartes modernisées, fenêtres modales et visionneuse au-dessus du bandeau supérieur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap
 
 ## Historique des mises à jour
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.15 : bloc KPI responsive et largeurs de page alignés sur Notion dans les vues avec statistiques
 - 1.1.14 : partie haute alignée sur Notion : recherche globale visible sur mobile, profil, en-tête de vue avec titre et bouton d'ajout contextuel
-- 1.1.13 : Listes de courses nommées multiples, cases à cocher pour sélectionner plusieurs articles enregistrés et les ajouter groupément, avec création, renommage et suppression des listes
 
 ## Installation
 

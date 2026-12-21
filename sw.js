@@ -1,5 +1,5 @@
-const CACHE = "planning-famille-1.1.14";
-const NOTES = "Interface : partie haute alignée sur Notion, recherche globale visible sur mobile, profil et en-tête de vue avec bouton d'ajout contextuel.";
+const CACHE = "planning-famille-1.1.15";
+const NOTES = "Interface : bloc KPI responsive et largeurs de page alignés sur Notion dans les vues avec statistiques, en-tête et bouton Courses conservés.";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
