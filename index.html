@@ -199,6 +199,186 @@ html[data-theme="light"] .entete .icone-lune{display:block;}
   .eyebrow-modern{margin-bottom:3px;}
   .vue-head-modern h2{font-size:20px;}
 }
+
+/* KPI commun aligné sur Notion : quatre cartes, deux colonnes sous 1100 px,
+   deux colonnes en portrait mobile et quatre colonnes compactes en paysage bas. */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow, 0 8px 24px rgba(0, 0, 0, .06));
+  text-align: left;
+}
+.kpi-grid .kpi-modern {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px auto minmax(0, 1fr);
+  grid-template-rows: 26px;
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  box-shadow: none;
+}
+.kpi-grid .kpi-modern::after {
+  content: "";
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  right: -24px;
+  top: -24px;
+  border-radius: 50%;
+  background: var(--kpi-color, var(--accent));
+  opacity: .08;
+}
+.kpi-grid .kpi-top-modern {
+  display: contents;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.kpi-grid .kpi-icon-modern {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border-radius: 8px;
+  color: var(--kpi-color, var(--accent));
+  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--kpi-color, var(--accent)) 13%, transparent);
+}
+.kpi-grid .kpi-icon-modern svg { width: 14px; height: 14px; }
+.kpi-grid .kpi-trend-modern { display: none; }
+.kpi-grid .kpi-modern > b {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-width: 0;
+  margin: 0;
+  background: none;
+  color: var(--fg);
+  -webkit-text-fill-color: var(--fg);
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 780;
+  letter-spacing: -.04em;
+}
+.kpi-grid .kpi-label-modern {
+  grid-column: 3;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1100px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .kpi-grid { gap: 4px; padding: 5px; }
+  .kpi-grid .kpi-modern { padding: 7px 8px; column-gap: 7px; }
+  .kpi-grid .kpi-modern > b { font-size: 18px; }
+  .vue-head-modern .btn-primaire { width: 100%; }
+}
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-grid .kpi-modern {
+    grid-template-columns: 26px minmax(0, 1fr);
+    grid-template-rows: 20px 14px;
+    row-gap: 2px;
+    padding: 8px;
+  }
+  .kpi-grid .kpi-icon-modern { grid-row: 1 / span 2; }
+  .kpi-grid .kpi-modern > b { grid-column: 2; grid-row: 1; }
+  .kpi-grid .kpi-label-modern {
+    grid-column: 2;
+    grid-row: 2;
+    white-space: normal;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) and (max-width: 1099px) {
+  .kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 8px;
+    padding: 4px;
+  }
+  .kpi-grid .kpi-modern {
+    grid-template-columns: 22px minmax(0, 1fr);
+    grid-template-rows: 18px 12px;
+    row-gap: 1px;
+    column-gap: 5px;
+    padding: 5px 6px;
+  }
+  .kpi-grid .kpi-icon-modern {
+    grid-row: 1 / span 2;
+    width: 22px;
+    height: 22px;
+  }
+  .kpi-grid .kpi-modern > b { grid-column: 2; grid-row: 1; font-size: 16px; }
+  .kpi-grid .kpi-label-modern {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 9.5px;
+    white-space: normal;
+  }
+}
+
+.statrow { flex-wrap: wrap; }
+.statrow .kpi-grid { flex: 1 1 560px; margin-bottom: 0; }
+.statrow .btn.add { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 760px) {
+  .statrow .kpi-grid { flex-basis: 100%; }
+  .statrow .btn.add { width: 100%; }
+}
+
+/* 1.1.15 : largeurs de page normalisées sur Notion, avec des marges
+   identiques en portrait et en paysage, sans débordement sur petit écran. */
+main, .wrap, .conteneur {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 24px;
+}
+@media (min-width: 1100px) {
+  main, .wrap, .conteneur { padding: 30px; }
+}
+@media (max-width: 760px) {
+  main, .wrap, .conteneur { padding: 20px 16px; }
+}
+@media (max-width: 480px) {
+  main, .wrap, .conteneur { padding: 16px 12px; }
+}
+@media (orientation: landscape) and (max-height: 550px) and (max-width: 1099px) {
+  main, .wrap, .conteneur { max-width: 100%; padding: 10px 12px; }
+}
+
 </style>
 </head>
 <body>
@@ -219,7 +399,7 @@ html[data-theme="light"] .entete .icone-lune{display:block;}
   <div><div class="eyebrow-modern">PLANNING FAMILIAL</div><h2 id="planningHeadTitle">Planning Famille</h2></div>
   <button class="btn" id="planningAddBtn">+ Ajouter un événement</button>
 </div>
-<div class=statrow id=statrow><div class=statline id=stats></div><button class="btn add" id=addCourseBtn style="display:none">+ Ajouter un article</button></div>
+<div class=statrow id=statrow><div class=kpi-grid id=stats></div><button class="btn add" id=addCourseBtn style="display:none">+ Ajouter un article</button></div>
 <div id=srchZone style="display:none;margin-bottom:12px">
 <input type=search id=srchInp placeholder="Rechercher un événement, une tâche, un pense-bête…" />
 </div>
@@ -528,7 +708,8 @@ Sauvegarde auto (5 min)
 <script>const A=document,B=localStorage,H=Date,K=JSON,O=Math,P=Object,Q=Array,Y=encodeURIComponent,Cf=setTimeout,Zp=parseInt,Cm=cmO,cN=t=>A.createElement(t);
 "use strict";
 /* v1.1.14 : partie haute alignée sur Notion, en-tête de vue et bouton d'ajout contextuel. */
-const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.1.14";
+/* v1.1.15 : bloc KPI responsive aligné sur Notion dans les vues avec statistiques. */
+const CLS=["#8b5cf6","#ec4899","#22c55e","#f97316","#06b6d4","#eab308"],CTS=["École","Travail","Sport","Santé","Loisirs","Courses","Autre"],JRS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],JRS_C=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],MIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],KEY="planning-famille-v2",AV="1.1.15";
 const FD="fDate",AIN="aiInput",PL="periodLbl",ST2="stats",GH="application/vnd.github+json",AJ="application/json",QT="#themeSheet button[data-t]",
 MSG="Renseignez propriétaire, dépôt et jeton.",TM="taskModal",RM="remarkModal",
 TS="themeSheet",IS="iaStatus",MD="modal",CO="courseModal",CP="articlePickerModal",LM="courseListModal";
@@ -887,49 +1068,74 @@ v.querySelectorAll("[data-sid]").forEach(b=>b.onclick=()=>oM(b.dataset.sid));
 v.querySelectorAll("[data-stid]").forEach(b=>b.onclick=()=>oT(b.dataset.stid));
 v.querySelectorAll("[data-srid]").forEach(b=>b.onclick=()=>oR(b.dataset.srid));
 }
+
+/* KPI commun : les quatre icônes et les quatre teintes reprennent Notion. */
+var KPI_COLORS = ["#8b5cf6", "#fb7185", "#fbbf24", "#34d399"];
+var KPI_ICONS = [
+  '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  '<path d="M12 22c4 0 7-2.8 7-6.5 0-3-2-5.5-4.5-7.5.2 2-1 3.5-2.5 4.5.5-3.5-1.5-6.5-4-8 .5 4-3 6.5-3 11C5 19.2 8 22 12 22Z"/>',
+  '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>'
+];
+function kpiGrid(cards) {
+  return cards.map(function (c, i) {
+    var n = i % 4;
+    return '<div class="kpi-modern" data-kpi="' + n + '" style="--kpi-color:' + KPI_COLORS[n] + '">' +
+      '<div class="kpi-top-modern"><span class="kpi-icon-modern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + KPI_ICONS[n] + '</svg></span></div>' +
+      '<b>' + c[0] + '</b><span class="kpi-label-modern">' + c[1] + '</span></div>';
+  }).join("");
+}
+
 function R(){
 const T=I(new H()),iW=V==="semaine",iT=V==="taches",iD=V==="jour",iR=V==="remarques",iA=V==="ai",iAr=V==="archive",iCo=V==="courses",iS=q.length>=2,iC=(iW||V==="mois"||iD)&&!iS,fr=iW?W:iD?J:new H(M.getFullYear(),M.getMonth(),1),to=iW?D(W,6):iD?J:new H(M.getFullYear(),M.getMonth()+1,0),mp=iC?eP(fr,to):{},nbP=P.values(mp).reduce((n,l)=>n+l.length,0),tO=S.tasks.filter(t=>!t.fait&&!t.arch).length;
 if(iS){
 const gx=gQ(q);
-$(ST2).innerHTML=
-sb(gx.ev.length,"événements")+
-sb(gx.tk.length,"tâches")+
-sb(gx.rm.length,"pense-bêtes");
+$(ST2).innerHTML=kpiGrid([
+[gx.ev.length,"Événements"],[gx.tk.length,"Tâches"],[gx.rm.length,"Pense-bêtes"],[S.membres.length,"Membres"]
+]);
 $(PL).textContent="Recherche";
 }else if(iT){
-$(ST2).innerHTML=
-sb(tO,"à faire")+
-sb(S.membres.length,"membres");
+$(ST2).innerHTML=kpiGrid([
+[tO,"À faire"],
+[S.tasks.filter(t=>!t.fait&&!t.arch&&t.echeance&&t.echeance<T).length,"En retard"],
+[S.tasks.filter(t=>!t.fait&&!t.arch&&t.prio==="haute").length,"Priorités"],
+[S.membres.length,"Membres"]
+]);
 $(PL).textContent="Tâches";
 }else if(iD){
 const ds=I(J),tDy=S.tasks.filter(t=>!t.fait&&!t.arch&&t.echeance===ds).length;
-$(ST2).innerHTML=
-sb((mp[ds]||[]).length,"événements")+
-sb(tDy,"tâches");
+$(ST2).innerHTML=kpiGrid([
+[(mp[ds]||[]).length,"Événements"],[tDy,"Tâches du jour"],
+[S.tasks.filter(t=>!t.fait&&!t.arch&&t.echeance&&t.echeance<ds).length,"En retard"],
+[S.remarks.filter(r=>!r.arch).length,"Pense-bêtes"]
+]);
 const num=J.getDate()===1?"1er":J.getDate();
 $(PL).textContent=JRS[J.getDay()]+" "+num+" "+MIS[J.getMonth()]+" "+J.getFullYear();
 }else if(iR){
-$(ST2).innerHTML=
-sb(S.remarks.filter(r=>!r.arch).length,"pense-bêtes")+
-sb(S.membres.length,"membres");
+$(ST2).innerHTML=kpiGrid([
+[S.remarks.filter(r=>!r.arch).length,"Pense-bêtes"],[S.membres.length,"Membres"],
+[S.remarks.filter(r=>r.arch).length,"Archivés"],
+[S.remarks.filter(r=>!r.arch&&r.pj).length,"Avec pièce jointe"]
+]);
 $(PL).textContent="Pense-bête";
 }else if(iCo){
-$(ST2).innerHTML=
-sb(S.courses.filter(c=>!c.fait).length,"à acheter")+
-sb(S.courses.filter(c=>c.fait).length,"pris");
+$(ST2).innerHTML=kpiGrid([
+[S.courses.filter(c=>!c.fait).length,"À acheter"],[S.courses.filter(c=>c.fait).length,"Pris"],
+[S.courses.filter(c=>c.rec&&!c.fait).length,"Récurrents"],[S.courses.length,"Total"]
+]);
 $(PL).textContent=(activeList()||{}).nom||"Courses";
 }else if(iA||iAr){
-$(ST2).innerHTML=iAr
-?sb(S.tasks.filter(t=>t.arch).length,"tâches")+
-sb(S.remarks.filter(r=>r.arch).length,"pense-bêtes")
-:sb(S.events.length,"événements")+
-sb(tO,"tâches à faire")+
-sb(S.membres.length,"membres");
+$(ST2).innerHTML=iAr?kpiGrid([
+[S.tasks.filter(t=>t.arch).length,"Tâches archivées"],[S.remarks.filter(r=>r.arch).length,"Pense-bêtes archivés"],
+[S.tasks.filter(t=>t.arch&&t.fait).length,"Tâches soldées"],[S.membres.length,"Membres"]
+]):kpiGrid([
+[S.events.length,"Événements"],[tO,"Tâches à faire"],[S.membres.length,"Membres"],
+[S.remarks.filter(r=>!r.arch).length,"Pense-bêtes"]
+]);
 }else{
-$(ST2).innerHTML=
-sb(S.events.length,"événements")+
-sb(nbP,iW?"cette semaine":"ce mois")+
-sb(S.membres.length,"membres");
+$(ST2).innerHTML=kpiGrid([
+[S.events.length,"Événements"],[nbP,iW?"Cette semaine":"Ce mois"],[tO,"Tâches à faire"],[S.membres.length,"Membres"]
+]);
 $(PL).textContent=iW
 ?"Semaine du "+W.getDate()+"/"+(W.getMonth()+1)+" au "+to.getDate()+"/"+(to.getMonth()+1)
 :MIS[M.getMonth()].charAt(0).toUpperCase()+MIS[M.getMonth()].slice(1)+" "+M.getFullYear();
