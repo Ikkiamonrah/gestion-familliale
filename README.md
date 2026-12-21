@@ -25,8 +25,8 @@ Application web progressive (PWA) de planification familiale : événements part
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.16 : pleine largeur de toutes les vues alignée sur Notion, sans plafond de 1500 px
 - 1.1.15 : bloc KPI responsive et largeurs de page alignés sur Notion dans les vues avec statistiques
-- 1.1.14 : partie haute alignée sur Notion : recherche globale visible sur mobile, profil, en-tête de vue avec titre et bouton d'ajout contextuel
 
 ## Installation
 
